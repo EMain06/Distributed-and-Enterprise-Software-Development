@@ -1,0 +1,364 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "56f6a88"
+  },
+  "schemaVersion": 19,
+  "id": "receive-listing-approval-1smvy6n",
+  "components": [
+    {
+      "text": "### Product Submission Information",
+      "type": "text",
+      "id": "Heading_submission",
+      "layout": {
+        "row": "row_1",
+        "col": 16
+      }
+    },
+    {
+      "label": "Submission ID",
+      "type": "textfield",
+      "id": "Submission_id",
+      "key": "submissionId",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_2",
+        "col": 4
+      }
+    },
+    {
+      "label": "Submitter Name",
+      "type": "textfield",
+      "id": "Submitter_name",
+      "key": "submitterName",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_2",
+        "col": 6
+      }
+    },
+    {
+      "label": "Submitter Email",
+      "type": "textfield",
+      "id": "Submitter_email",
+      "key": "submitterEmail",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_2",
+        "col": 6
+      }
+    },
+    {
+      "subtype": "datetime",
+      "type": "datetime",
+      "id": "Submission_date",
+      "key": "submissionDate",
+      "dateLabel": "Submission Date",
+      "timeLabel": "Submission Time",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_3",
+        "col": 8
+      },
+      "timeInterval": 15
+    },
+    {
+      "label": "Product SKU",
+      "type": "textfield",
+      "id": "Product_sku",
+      "key": "productSku",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_3",
+        "col": 8
+      }
+    },
+    {
+      "label": "Product Name",
+      "type": "textfield",
+      "id": "Product_name",
+      "key": "productName",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_4",
+        "col": 10
+      }
+    },
+    {
+      "label": "Product Category",
+      "values": [
+        {
+          "label": "Electronics",
+          "value": "electronics"
+        },
+        {
+          "label": "Clothing & Apparel",
+          "value": "clothing"
+        },
+        {
+          "label": "Home & Kitchen",
+          "value": "home_kitchen"
+        },
+        {
+          "label": "Sports & Outdoors",
+          "value": "sports_outdoors"
+        },
+        {
+          "label": "Other",
+          "value": "other"
+        }
+      ],
+      "type": "select",
+      "id": "Product_category",
+      "key": "productCategory",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_4",
+        "col": 6
+      }
+    },
+    {
+      "label": "Product Description",
+      "type": "textarea",
+      "id": "Product_description",
+      "key": "productDescription",
+      "layout": {
+        "row": "row_5",
+        "col": 16
+      }
+    },
+    {
+      "label": "Manufacturer/Supplier",
+      "type": "textfield",
+      "id": "Manufacturer",
+      "key": "manufacturer",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_6",
+        "col": 8
+      }
+    },
+    {
+      "label": "Unit Price",
+      "type": "number",
+      "id": "Unit_price",
+      "key": "unitPrice",
+      "decimalDigits": 2,
+      "validate": {
+        "required": true,
+        "min": 0
+      },
+      "layout": {
+        "row": "row_6",
+        "col": 4
+      }
+    },
+    {
+      "label": "Estimated Initial Stock",
+      "type": "number",
+      "id": "Estimated_stock",
+      "key": "estimatedStock",
+      "decimalDigits": 0,
+      "validate": {
+        "required": true,
+        "min": 0
+      },
+      "layout": {
+        "row": "row_6",
+        "col": 4
+      }
+    },
+    {
+      "text": "##### Product Dimensions",
+      "type": "text",
+      "id": "Subheading_dimensions",
+      "layout": {
+        "row": "row_7",
+        "col": 16
+      }
+    },
+    {
+      "label": "Height (cm)",
+      "type": "number",
+      "id": "Dim_height",
+      "key": "dimHeight",
+      "decimalDigits": 2,
+      "layout": {
+        "row": "row_8",
+        "col": 4
+      }
+    },
+    {
+      "label": "Width (cm)",
+      "type": "number",
+      "id": "Dim_width",
+      "key": "dimWidth",
+      "decimalDigits": 2,
+      "layout": {
+        "row": "row_8",
+        "col": 4
+      }
+    },
+    {
+      "label": "Depth (cm)",
+      "type": "number",
+      "id": "Dim_depth",
+      "key": "dimDepth",
+      "decimalDigits": 2,
+      "layout": {
+        "row": "row_8",
+        "col": 4
+      }
+    },
+    {
+      "label": "Weight (kg)",
+      "type": "number",
+      "id": "Dim_weight",
+      "key": "dimWeight",
+      "decimalDigits": 2,
+      "layout": {
+        "row": "row_8",
+        "col": 4
+      }
+    },
+    {
+      "label": "Product Image/Documentation URL",
+      "type": "textfield",
+      "id": "Doc_url",
+      "key": "docUrl",
+      "layout": {
+        "row": "row_9",
+        "col": 16
+      }
+    },
+    {
+      "text": "### Admin Review & Approval",
+      "type": "text",
+      "id": "Heading_review",
+      "layout": {
+        "row": "row_10",
+        "col": 16
+      }
+    },
+    {
+      "label": "Reviewer ID",
+      "type": "textfield",
+      "id": "Reviewer_id",
+      "key": "reviewerId",
+      "layout": {
+        "row": "row_11",
+        "col": 4
+      }
+    },
+    {
+      "label": "Reviewer Name",
+      "type": "textfield",
+      "id": "Reviewer_name",
+      "key": "reviewerName",
+      "layout": {
+        "row": "row_11",
+        "col": 6
+      }
+    },
+    {
+      "subtype": "datetime",
+      "type": "datetime",
+      "id": "Review_date",
+      "key": "reviewDate",
+      "dateLabel": "Review Date",
+      "timeLabel": "Review Time",
+      "layout": {
+        "row": "row_11",
+        "col": 6
+      },
+      "timeInterval": 15
+    },
+    {
+      "label": "Review Status",
+      "values": [
+        {
+          "label": "Pending",
+          "value": "pending"
+        },
+        {
+          "label": "Approved",
+          "value": "approved"
+        },
+        {
+          "label": "Denied",
+          "value": "denied"
+        }
+      ],
+      "type": "radio",
+      "id": "Review_status",
+      "key": "reviewStatus",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_12",
+        "col": 16
+      }
+    },
+    {
+      "label": "Rejection Reason Code (if denied)",
+      "type": "textfield",
+      "id": "Rejection_reason",
+      "key": "rejectionReasonCode",
+      "layout": {
+        "row": "row_13",
+        "col": 8
+      }
+    },
+    {
+      "label": "Assigned Warehouse/Location (if approved)",
+      "type": "textfield",
+      "id": "Assigned_warehouse",
+      "key": "assignedWarehouse",
+      "layout": {
+        "row": "row_13",
+        "col": 8
+      }
+    },
+    {
+      "label": "Approval/Denial Comments",
+      "type": "textarea",
+      "id": "Review_comments",
+      "key": "reviewComments",
+      "layout": {
+        "row": "row_14",
+        "col": 16
+      }
+    },
+    {
+      "label": "Submit Review",
+      "action": "submit",
+      "type": "button",
+      "id": "Submit_button",
+      "layout": {
+        "row": "row_15",
+        "col": 16
+      }
+    }
+  ],
+  "generated": true,
+  "type": "default"
+}

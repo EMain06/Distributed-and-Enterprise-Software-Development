@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "19abde7"
+    "version": "56f6a88"
   },
   "schemaVersion": 19,
   "id": "Form_0kujifq",
@@ -15,6 +15,18 @@
       "layout": {
         "row": "row_heading",
         "col": 16
+      }
+    },
+    {
+      "text": "Please correct: {{validationMessage}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_15tumga",
+        "columns": null
+      },
+      "id": "Field_1wm4tgn",
+      "conditional": {
+        "hide": "=not(updateOutcome = \"invalid\")"
       }
     },
     {
@@ -69,7 +81,7 @@
       "type": "datetime",
       "id": "AvailabilityStart",
       "key": "availabilityStart",
-      "dateLabel": "Availability Start Date",
+      "dateLabel": "Seasonal Start Date",
       "description": "The date when seasonal availability begins.",
       "validate": {
         "required": true
@@ -84,8 +96,8 @@
       "type": "datetime",
       "id": "AvailabilityEnd",
       "key": "availabilityEnd",
-      "dateLabel": "Availability End Date",
-      "description": "Enter a date on or after the availability start date.i a",
+      "dateLabel": "Seasonal End Date",
+      "description": "After this date, your discount choice applies. This is not the product’s use-by date.",
       "validate": {
         "required": true
       },
@@ -94,6 +106,64 @@
         "col": 16
       },
       "properties": { }
+    },
+    {
+      "label": "Offer a discount after the season ends?",
+      "values": [
+        {
+          "label": "Yes",
+          "value": "yes"
+        },
+        {
+          "label": "No",
+          "value": "no"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_1if7sa5",
+        "columns": null
+      },
+      "id": "Field_19wdvjw",
+      "key": "discountAfterSeason",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Discount percentage (%)",
+      "type": "number",
+      "layout": {
+        "row": "Row_1jj162k",
+        "columns": null
+      },
+      "id": "Field_1cdtlc7",
+      "key": "discountPercentage",
+      "description": "Percentage off the normal price after season end, for example 20 for 20% off.",
+      "validate": {
+        "min": "1",
+        "required": true,
+        "max": 99
+      },
+      "decimalDigits": 0,
+      "conditional": {
+        "hide": "=discountAfterSeason != \"yes\""
+      }
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Last date offered for sale",
+      "type": "datetime",
+      "layout": {
+        "row": "Row_065g520",
+        "columns": null
+      },
+      "id": "Field_1e6cfw5",
+      "key": "saleEndDate",
+      "description": "The final date customers can order this product, whether discounted or at normal price.",
+      "validate": {
+        "required": true
+      }
     },
     {
       "label": "Submit update",

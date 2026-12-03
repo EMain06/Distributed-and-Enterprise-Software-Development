@@ -1,0 +1,292 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "56f6a88"
+  },
+  "schemaVersion": 19,
+  "id": "Form_0c60bdf",
+  "components": [
+    {
+      "text": "### Submit a Product Listing",
+      "type": "text",
+      "id": "FormTitle",
+      "layout": {
+        "row": "row_title",
+        "col": 16
+      },
+      "properties": { }
+    },
+    {
+      "text": "##### Product Details",
+      "type": "text",
+      "id": "ProductDetailsHeader",
+      "layout": {
+        "row": "row_h_prod",
+        "col": 16
+      }
+    },
+    {
+      "label": "Product name",
+      "type": "textfield",
+      "id": "ProductName",
+      "key": "productName",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_prod_name_cat",
+        "col": 8
+      }
+    },
+    {
+      "label": "Category",
+      "values": [
+        {
+          "label": "Fruit",
+          "value": "Fruit"
+        },
+        {
+          "label": "Vegetables",
+          "value": "Vegetables"
+        },
+        {
+          "label": "Dairy",
+          "value": "Dairy"
+        },
+        {
+          "label": "Meat and poultry",
+          "value": "Meat and poultry"
+        },
+        {
+          "label": "Fish and seafood",
+          "value": "Fish and seafood"
+        },
+        {
+          "label": "Eggs",
+          "value": "Eggs"
+        },
+        {
+          "label": "Bakery",
+          "value": "Bakery"
+        },
+        {
+          "label": "Pantry",
+          "value": "Pantry"
+        },
+        {
+          "label": "Other",
+          "value": "Other"
+        }
+      ],
+      "type": "select",
+      "id": "Category",
+      "key": "category",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_prod_name_cat",
+        "col": 8
+      }
+    },
+    {
+      "label": "Description",
+      "type": "textarea",
+      "id": "ProductDescription",
+      "key": "productDescription",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_desc",
+        "col": 16
+      }
+    },
+    {
+      "label": "Price (£)",
+      "type": "number",
+      "id": "Price",
+      "key": "price",
+      "decimalDigits": 2,
+      "validate": {
+        "required": true,
+        "min": 0.01
+      },
+      "layout": {
+        "row": "row_price_qty_farm",
+        "col": 5
+      }
+    },
+    {
+      "label": "Available quantity",
+      "type": "number",
+      "id": "Quantity",
+      "key": "quantity",
+      "description": "Enter the new total quantity available for sale.",
+      "validate": {
+        "required": true,
+        "min": 0
+      },
+      "layout": {
+        "row": "row_price_qty_farm",
+        "col": 5
+      }
+    },
+    {
+      "label": "Farm or origin",
+      "type": "textfield",
+      "id": "FarmOrigin",
+      "key": "farmOrigin",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_price_qty_farm",
+        "col": 6
+      }
+    },
+    {
+      "text": "##### Dates",
+      "type": "text",
+      "id": "DatesHeader",
+      "layout": {
+        "row": "row_h_dates",
+        "col": 16
+      }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "AvailabilityStart",
+      "key": "availabilityStart",
+      "dateLabel": "Availability start date",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_avail_dates",
+        "col": 8
+      }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "AvailabilityEnd",
+      "key": "availabilityEnd",
+      "dateLabel": "Availability end date",
+      "description": "Must be on or after the start date.",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_avail_dates",
+        "col": 8
+      }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "HarvestDate",
+      "key": "harvestDate",
+      "dateLabel": "Harvest date",
+      "layout": {
+        "row": "row_other_dates",
+        "col": 8
+      }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "BestBeforeDate",
+      "key": "bestBeforeDate",
+      "dateLabel": "Best-before date",
+      "layout": {
+        "row": "row_other_dates",
+        "col": 8
+      }
+    },
+    {
+      "text": "##### Allergen Information",
+      "type": "text",
+      "id": "AllergenHeader",
+      "layout": {
+        "row": "row_h_allergens",
+        "col": 16
+      }
+    },
+    {
+      "label": "I have reviewed the allergen information above.",
+      "type": "checkbox",
+      "id": "AllergenInformationConfirmed",
+      "key": "allergenInformationConfirmed",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_confirm",
+        "col": 16
+      }
+    },
+    {
+      "label": "Additional allergen details",
+      "type": "textarea",
+      "id": "AllergenDetails",
+      "key": "allergenDetails",
+      "description": "Specify the cereal or tree nut where applicable and explain any additional allergen information.",
+      "layout": {
+        "row": "row_details",
+        "col": 16
+      }
+    },
+    {
+      "text": "##### Organic Claim",
+      "type": "text",
+      "id": "OrganicHeader",
+      "layout": {
+        "row": "row_h_organic",
+        "col": 16
+      }
+    },
+    {
+      "label": "I am claiming this product is organic",
+      "type": "checkbox",
+      "id": "OrganicClaim",
+      "key": "organicClaim",
+      "defaultValue": false,
+      "layout": {
+        "row": "row_organic_claim",
+        "col": 16
+      }
+    },
+    {
+      "label": "Organic certificate reference",
+      "type": "textfield",
+      "id": "OrganicCertificateReference",
+      "key": "organicCertificateReference",
+      "conditional": {
+        "hide": "=organicClaim != true"
+      },
+      "validate": {
+        "required": "=organicClaim = true"
+      },
+      "layout": {
+        "row": "row_organic_cert",
+        "col": 16
+      }
+    },
+    {
+      "label": "Submit for validation",
+      "action": "submit",
+      "type": "button",
+      "id": "SubmitButton",
+      "layout": {
+        "row": "row_submit",
+        "col": 16
+      }
+    }
+  ],
+  "generated": true,
+  "type": "default"
+}
