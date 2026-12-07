@@ -3,10 +3,10 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "56f6a88"
+    "version": "8e29e09"
   },
   "schemaVersion": 19,
-  "id": "Form_0c60bdf",
+  "id": "ProductListing",
   "components": [
     {
       "text": "### Submit a Product Listing",
@@ -105,26 +105,28 @@
       }
     },
     {
-      "label": "Price (£)",
+      "label": "Normal price per selling unit (£)",
       "type": "number",
       "id": "Price",
       "key": "price",
       "decimalDigits": 2,
       "validate": {
         "required": true,
-        "min": 0.01
+        "min": "0.01",
+        "max": "999"
       },
       "layout": {
         "row": "row_price_qty_farm",
         "col": 5
-      }
+      },
+      "description": "For example, enter 3 for £3 per kg when the selling unit is kilogram."
     },
     {
       "label": "Available quantity",
       "type": "number",
       "id": "Quantity",
       "key": "quantity",
-      "description": "Enter the new total quantity available for sale.",
+      "description": "Enter the number of selling units available, for example 10 for 10 kg or 10 boxes.",
       "validate": {
         "required": true,
         "min": 0
@@ -148,6 +150,46 @@
       }
     },
     {
+      "label": "Selling unit",
+      "values": [
+        {
+          "label": "Kilogram (kg)",
+          "value": "kg"
+        },
+        {
+          "label": "Litre (L)",
+          "value": "litre"
+        },
+        {
+          "label": "Individual item",
+          "value": "item"
+        },
+        {
+          "label": "Pack",
+          "value": "pack"
+        },
+        {
+          "label": "Box",
+          "value": "box"
+        },
+        {
+          "label": "Bunch",
+          "value": "bunch"
+        }
+      ],
+      "type": "select",
+      "layout": {
+        "row": "Row_10fkyt7",
+        "columns": null
+      },
+      "id": "Field_01rpq7e",
+      "key": "sellingUnit",
+      "description": "Price and quantity must use this unit. For example, £3 per kg with 10 kg available.",
+      "validate": {
+        "required": true
+      }
+    },
+    {
       "text": "##### Dates",
       "type": "text",
       "id": "DatesHeader",
@@ -157,25 +199,52 @@
       }
     },
     {
+      "label": "Is this product seasonal?",
+      "values": [
+        {
+          "label": "Yes - seasonal",
+          "value": "yes"
+        },
+        {
+          "label": "No - available year-round",
+          "value": "no"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_1wbb4kh",
+        "columns": null
+      },
+      "id": "Field_1mbcyhn",
+      "key": "isSeasonal",
+      "validate": {
+        "required": true
+      }
+    },
+    {
       "subtype": "date",
       "type": "datetime",
       "id": "AvailabilityStart",
       "key": "availabilityStart",
-      "dateLabel": "Availability start date",
+      "dateLabel": "Season start date",
       "validate": {
         "required": true
       },
       "layout": {
         "row": "row_avail_dates",
         "col": 8
-      }
+      },
+      "conditional": {
+        "hide": "=isSeasonal != \"yes\""
+      },
+      "properties": { }
     },
     {
       "subtype": "date",
       "type": "datetime",
       "id": "AvailabilityEnd",
       "key": "availabilityEnd",
-      "dateLabel": "Availability end date",
+      "dateLabel": "Season end date",
       "description": "Must be on or after the start date.",
       "validate": {
         "required": true
@@ -183,6 +252,9 @@
       "layout": {
         "row": "row_avail_dates",
         "col": 8
+      },
+      "conditional": {
+        "hide": "=isSeasonal != \"yes\""
       }
     },
     {
@@ -208,6 +280,30 @@
       }
     },
     {
+      "subtype": "date",
+      "dateLabel": "Use-by date (if applicable)",
+      "type": "datetime",
+      "layout": {
+        "row": "row_other_dates",
+        "columns": null
+      },
+      "id": "Field_1uubldm",
+      "key": "useByDate",
+      "description": "Enter the use-by date shown for this product or batch. Leave blank if it does not apply."
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Last date offered for sale",
+      "type": "datetime",
+      "layout": {
+        "row": "Row_050fes5",
+        "columns": null
+      },
+      "id": "Field_1fq2utz",
+      "key": "saleEndDate",
+      "description": "Optional: enter a date to stop accepting orders. Leave blank for an ongoing listing. Any applicable use-by date still limits sales."
+    },
+    {
       "text": "##### Allergen Information",
       "type": "text",
       "id": "AllergenHeader",
@@ -215,6 +311,144 @@
         "row": "row_h_allergens",
         "col": 16
       }
+    },
+    {
+      "label": "Contains allergens",
+      "values": [
+        {
+          "label": "Celery",
+          "value": "celery"
+        },
+        {
+          "label": "Cereals containing gluten",
+          "value": "cereals_containing_gluten"
+        },
+        {
+          "label": "Crustaceans",
+          "value": "crustaceans"
+        },
+        {
+          "label": "Eggs",
+          "value": "eggs"
+        },
+        {
+          "label": "Fish",
+          "value": "fish"
+        },
+        {
+          "label": "Lupin",
+          "value": "lupin"
+        },
+        {
+          "label": "Milk",
+          "value": "milk"
+        },
+        {
+          "label": "Molluscs",
+          "value": "molluscs"
+        },
+        {
+          "label": "Mustard",
+          "value": "mustard"
+        },
+        {
+          "label": "Tree nuts",
+          "value": "tree_nuts"
+        },
+        {
+          "label": "Peanuts",
+          "value": "peanuts"
+        },
+        {
+          "label": "Sesame",
+          "value": "sesame"
+        },
+        {
+          "label": "Soybeans",
+          "value": "soybeans"
+        },
+        {
+          "label": "Sulphur dioxide and sulphites",
+          "value": "sulphur_dioxide_and_sulphites"
+        }
+      ],
+      "type": "checklist",
+      "layout": {
+        "row": "Row_0gz6sjf",
+        "columns": null
+      },
+      "id": "Field_14s0lc1",
+      "key": "allergenInformation",
+      "description": "Select all listed allergens used as ingredients."
+    },
+    {
+      "label": "May contain allergens",
+      "values": [
+        {
+          "label": "Celery",
+          "value": "celery"
+        },
+        {
+          "label": "Cereals containing gluten",
+          "value": "cereals_containing_gluten"
+        },
+        {
+          "label": "Crustaceans",
+          "value": "crustaceans"
+        },
+        {
+          "label": "Eggs",
+          "value": "eggs"
+        },
+        {
+          "label": "Fish",
+          "value": "fish"
+        },
+        {
+          "label": "Lupin",
+          "value": "lupin"
+        },
+        {
+          "label": "Milk",
+          "value": "milk"
+        },
+        {
+          "label": "Molluscs",
+          "value": "molluscs"
+        },
+        {
+          "label": "Mustard",
+          "value": "mustard"
+        },
+        {
+          "label": "Tree nuts",
+          "value": "tree_nuts"
+        },
+        {
+          "label": "Peanuts",
+          "value": "peanuts"
+        },
+        {
+          "label": "Sesame",
+          "value": "sesame"
+        },
+        {
+          "label": "Soybeans",
+          "value": "soybeans"
+        },
+        {
+          "label": "Sulphur dioxide and sulphites",
+          "value": "sulphur_dioxide_and_sulphites"
+        }
+      ],
+      "type": "checklist",
+      "layout": {
+        "row": "Row_0vf6hjo",
+        "columns": null
+      },
+      "id": "Field_14vm0bd",
+      "key": "mayContainAllergens",
+      "description": "Select allergens identified as a cross-contact risk, such as shared equipment. Leaving this blank does not mean allergen-free."
     },
     {
       "label": "I have reviewed the allergen information above.",
@@ -226,17 +460,6 @@
       },
       "layout": {
         "row": "row_confirm",
-        "col": 16
-      }
-    },
-    {
-      "label": "Additional allergen details",
-      "type": "textarea",
-      "id": "AllergenDetails",
-      "key": "allergenDetails",
-      "description": "Specify the cereal or tree nut where applicable and explain any additional allergen information.",
-      "layout": {
-        "row": "row_details",
         "col": 16
       }
     },
@@ -269,7 +492,9 @@
         "hide": "=organicClaim != true"
       },
       "validate": {
-        "required": "=organicClaim = true"
+        "required": "=organicClaim = true",
+        "minLength": "11",
+        "maxLength": "11"
       },
       "layout": {
         "row": "row_organic_cert",
