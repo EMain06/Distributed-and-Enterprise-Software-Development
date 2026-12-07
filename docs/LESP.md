@@ -1,36 +1,33 @@
-
-# LESP Evaluation: Producer Product Listing (Use Case 1)
-
-Legal, Ethical, Social and Professional issues for the Bristol Regional Food Network listing process, and where each one is handled in our models and Camunda build.
-
+# LESP Evaluation: Bristol Regional Food Network
+ 
+Legal, Ethical, Social and Professional issues across our two functionalities:
+F1 Listing and Verification, and F2 Inventory and Seasonal Availability Management.
+Each row links back to an element in our i* SR model.
+ 
 ## Traceability table
-
-| # | Type | Issue | Stakeholder (i*) | BPMN element | Camunda / implementation decision |
-|---|------|-------|------------------|--------------|-----------------------------------|
-| L1 | Legal | Customers must get allergen info before buying online (Food Information Regulations 2014, retained Reg. 1169/2011) | Customer goal: buy safe food | `submit product information`, `Validate Mandatory fields` | Required checklist of the 14 allergens on the submit form, plus a required confirmation tick. A listing cannot be submitted without it. |
-| L2 | Legal | "Organic" can only be used for certified products (Organic Products Regulations 2009) | Customer softgoal: trust in claims | `Organic Certificate provided?`, `verify organic certificate`, `is certificate valid?` | Certificate reference becomes required only when the organic box is ticked. An invalid certificate goes down the rejection path. |
-| L3 | Legal | Producer personal data (UK GDPR, Data Protection Act 2018) | Producer depends on Network to protect their data | `submit product information` | Listing form asks only for product data. No personal details are collected again at this step (data minimisation). |
-| L4 | Legal | Prices shown to consumers must include VAT (Price Marking Order 2004) | Customer softgoal: clear pricing | `submit product information` | Price field labelled "incl. VAT", minimum £0.01. |
-| E1 | Ethical | Fair treatment of every producer, big or small | Producer softgoal: fair access to market | `information valid?`, `business rules valid?` | Every listing goes through the same automated gateways, so approval does not depend on who the producer is. |
-| S1 | Social | Supporting local farms and short supply chains | Network strategic goal: grow the local food economy | Strategic BPMN | Required "Farm or origin" field so customers can see where food comes from (also supports traceability, retained Reg. 178/2002 Art. 18). |
-| S2 | Social | Digital exclusion of small, non-technical producers | Producer softgoal: easy to use | All producer user tasks | Short forms, plain-language labels, help text on fields, and the feedback loop sends the producer back to fix errors instead of rejecting outright. |
-| P1 | Professional | BCS Code of Conduct: competence, public interest, honesty | Development team | Whole repo | Commit history, README setup notes, and declared AI use in line with UWE guidance. |
-| P2 | Professional | Reliable, testable process | Admin and Producer | Gateway conditions | Fixed the broken `ValidationApproved` condition. Gateways use explicit true/false conditions. |
-
+ 
+| # | Type | Issue | i* SR element | Where it is handled (BPMN) |
+|---|------|-------|---------------|----------------------------|
+| L1 | Legal | Customers must get allergen information before buying food online | Customer softgoal: Accurate product information | F1 `Validate Product Info` flags the listing if allergen information is not confirmed, and the producer must resubmit |
+| L2 | Legal | Food must not be sold past its date | Customer softgoal: Accurate product information | F1 validation requires a best-before or use-by date and rejects a sale end date after best-before. F2 `Past permitted sale date?` marks the product unavailable |
+| L3 | Legal | "Organic" can only be claimed with a valid certificate | Verification goal: Certificate validated | F1 `Marked as organic?` sends organic claims to `Request organic certificate Verification`; invalid certificates go to `Product Rejected` |
+| L4 | Legal | Customers must not be shown stock that does not exist (misleading information) | Producer task: List products and availability | F2 `Stock remaining and listing approved?` and the daily availability check take out-of-stock items off sale |
+| E1 | Ethical | Fair treatment of every producer | Producer goal: Produce sold | F1 every listing goes through the same validation and approval steps |
+| E2 | Ethical | Producers keep control of their own prices | Producer task: Update seasonal inventory | F2 `Discount authorized?` only applies a discount the producer has agreed to |
+| S1 | Social | Many producers are small and not technical | Producer softgoal: Easy to use for non-technical producers | F1 `Resubmit Flagged information` tells them exactly what to fix. F2 `Send validation feedback` does the same for stock updates |
+| S2 | Social | Supporting seasonal local food and cutting waste | Marketplace goal / Producer task: Update seasonal inventory | F2 end-of-season check with optional discount instead of letting food go unsold |
+| P1 | Professional | Reliable service when an outside system fails | Marketplace softgoal: Reliable fulfilment | F1 `Service Unavailable` error event retries 3 times every 10 minutes, then falls back to manual verification by an admin |
+| P2 | Professional | Changes must be traceable | Marketplace softgoal: Transparent audit trail | F1 saves to the Product Database. F2 save failures are reported and the producer chooses retry or cancel, so nothing is silently lost |
+| P3 | Professional | Working to a professional code | Development team | BCS Code of Conduct, version control, AI use declared in the README |
+ 
 ## Tension we balanced
-
-Mandatory allergen and certificate checks slow producers down (S2 easy to use) but protect customers (L1, L2). We chose customer safety and put the friction where it is needed. The certificate field only appears when an organic claim is made.
-
+ 
+Mandatory allergen, date and certificate checks slow producers down, which works against
+"Easy to use for non-technical producers". We decided customer safety comes first, and
+reduced the effort by giving clear feedback on exactly which fields need fixing.
+ 
 ## Known gaps (Task 2)
-
-- Best-before date is optional. It should become required for perishable categories.
-- No timer boundary event yet for listings left in review too long.
-
-## References
-
-- Food Information Regulations 2014 (SI 2014/1855).
-- Organic Products Regulations 2009 (SI 2009/842).
-- Data Protection Act 2018; UK GDPR.
-- Price Marking Order 2004 (SI 2004/102).
-- BCS (2022) *Code of Conduct for BCS Members*.
-- Food Standards Agency (2023) *Allergen guidance for food businesses*.
+ 
+- Certificate verification uses a simulated external service.
+- No time limit yet on listings waiting for admin approval.
+ 
