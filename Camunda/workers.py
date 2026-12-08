@@ -4,6 +4,7 @@ import logging
 import threading
 from pathlib import Path
 
+import pymysql
 import requests
 from dotenv import load_dotenv
 from pyzeebe import ZeebeTaskRouter, ZeebeWorker, create_camunda_cloud_channel
@@ -21,7 +22,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("workers")
 
 
-def call_verification_service(reference: str) -> dict:
+def call_verification_service(reference: str) -> dict: #calls the external verification service to verify the organic certificate reference number
     try:
         resp = requests.post(VERIFY_URL, json={"referenceNumber": reference}, timeout=VERIFY_TIMEOUT)
     except requests.RequestException:
@@ -32,8 +33,10 @@ def call_verification_service(reference: str) -> dict:
     resp.raise_for_status()  # other 4xx = bug on our side -> job fails -> incident in Operate
     return resp.json()
 
+#------------------------------------------------------------------
+#Python Workers
 
-@router.task(task_type="organicRequest")
+@router.task(task_type="organicRequest") #Orangic Certificate Verification
 async def organic_request(organicCertificateReference: str = None):
     reference = (organicCertificateReference or "").strip()
     if not reference:
@@ -51,11 +54,21 @@ async def organic_request(organicCertificateReference: str = None):
     return {"Verified": verified, "verificationReason": result.get("reason")}
 
 
+""" @router.task(task_type="approveListing") #Listing Approval
+async def approve_listing(productName: str = None, farmOrigin: str = None):
+    duplicate = await asyncio.to_thread(find_live_duplicate, productName, farmOrigin)
+    if duplicate:
+        reason = f"Duplicate listing found for {productName} from {farmOrigin}"
+        log.info("approveListing: %s -> Rejected (%s)", productName, reason)
+        return {"Approved": False, "approvalReason": reason}
+    log.info("approveListing: %s -> Approved", productName)
+    return {"Approved": True, "approvalReason": "Listing approved"}
+ """
+
+#------------------------------------------------------------------
 
 
-
-
-def start_mock_service():
+def start_mock_service(): 
     from mock_certificate import app
     port = int(os.getenv("MOCK_SERVICE_PORT", "5001"))
     threading.Thread(
@@ -63,7 +76,10 @@ def start_mock_service():
     ).start()
     log.info("Mock verification service running on http://localhost:%s", port)
 
-async def main():
+async def main(): #main function to start the workers
+    if os.getenv("MOCK_SERVICE", "false").lower() == "true":
+        start_mock_service()
+
     channel = create_camunda_cloud_channel(
         client_id=os.environ["ZEEBE_CLIENT_ID"],
         client_secret=os.environ["ZEEBE_CLIENT_SECRET"],
