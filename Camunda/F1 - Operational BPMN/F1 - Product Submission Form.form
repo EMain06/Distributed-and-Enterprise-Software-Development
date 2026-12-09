@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "8e29e09"
+    "version": "dba495b"
   },
   "schemaVersion": 19,
   "id": "ProductListing",
