@@ -1,0 +1,4 @@
+camunda-orchestration-sdk>=9.0.0,<10.0.0
+pymysql
+python-dotenv
+certifi
