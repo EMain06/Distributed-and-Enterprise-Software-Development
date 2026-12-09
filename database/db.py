@@ -19,7 +19,6 @@ from pymysql.cursors import DictCursor
 
 load_dotenv()
 
-
 # ----------------------------------------------------------------- connection
 
 def get_conn():
@@ -72,16 +71,59 @@ def _money(x) -> Decimal:
 
 # ===================== F1: Listing and Verification =====================
 
+def _yes(value) -> bool:
+    """Form radios send "yes"/"no" strings; checkboxes send True/False.
+    (bool("no") is True in Python, so a plain bool() is wrong for radios.)"""
+    return value is True or str(value).strip().lower() in {"yes", "true"}
+
+
+def approve_listing(v: dict) -> dict:
+    """Job type approveListing ('Approve product listing').
+    Marketplace rule: a producer can't have two approved listings with the same name
+    (stops accidental double submissions). Reads only."""
+    name = (v.get("productName") or "").strip()
+    with tx() as cur:
+        cur.execute(
+            "SELECT product_id FROM products WHERE producer_id=%s AND LOWER(product_name)=LOWER(%s) "
+            "AND listing_approved = TRUE",
+            (v.get("producerId", 1), name),
+        )
+        duplicate = cur.fetchone()
+    if duplicate:
+        return {"approval": False,
+                "approvalReason": f"You already have a listing called '{name}' (product {duplicate['product_id']})"}
+    return {"approval": True, "approvalReason": None}
+
+
+def record_listing_outcome(v: dict, outcome: str, key: int | None = None) -> dict:
+    """Job types SendProductAccept ('live') and SendProductRejection ('rejected').
+    Writes the notice sent to the producer to the audit trail (LESP P2)."""
+    if outcome == "live":
+        message = f"'{v.get('productName')}' is now live on the marketplace"
+    else:
+        reason = v.get("verificationReason") or v.get("approvalReason") or "Organic certificate could not be verified"
+        message = f"'{v.get('productName')}' was not published: {reason}"
+    with tx() as cur:
+        audit(cur, v.get("productId"),
+              "PRODUCER_NOTIFIED_LIVE" if outcome == "live" else "LISTING_REJECTED",
+              f"worker:{'SendProductAccept' if outcome == 'live' else 'SendProductRejection'}",
+              key, {"producerId": v.get("producerId", 1), "message": message})
+    return {"producerNotified": True, "producerMessage": message,
+            "productStatus": "live" if outcome == "live" else "rejected"}
+
+
 def db_save_listing(v: dict, key: int | None = None) -> dict:
     """Job type DB-SaveListing ('Save product data and publish').
     Only reached after Listing Approved? = yes, so the record is final."""
+    seasonal = _yes(v.get("isSeasonal"))
     with tx() as cur:
         cur.execute(
             "INSERT INTO products (producer_id, process_instance_key, product_name, category, "
             "normal_price, selling_price, quantity, best_before_date, use_by_date, is_seasonal, "
-            "sale_end_date, allergen_information_confirmed, organic_claim, organic_verified, "
+            "sale_end_date, season_start_date, season_end_date, "
+            "allergen_information_confirmed, organic_claim, organic_verified, "
             "certificate_verified_by, certificate_attempts, listing_approved) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
             (
                 v.get("producerId", 1),                  # check: is producerId a process variable?
                 key,
@@ -89,7 +131,10 @@ def db_save_listing(v: dict, key: int | None = None) -> dict:
                 _money(v["price"]), _money(v["price"]),
                 int(v.get("quantity", 0)),
                 _d(v.get("bestBeforeDate")), _d(v.get("useByDate")),
-                bool(v.get("isSeasonal")), _d(v.get("saleEndDate")),
+                seasonal, _d(v.get("saleEndDate")),
+                # F1 form "Season start/end date" -> used by F2's seasonal checks
+                _d(v.get("availabilityStart")) if seasonal else None,
+                _d(v.get("availabilityEnd")) if seasonal else None,
                 bool(v.get("allergenInformationConfirmed")),
                 bool(v.get("organicClaim")),
                 v.get("Verified") if v.get("organicClaim") else None,
@@ -102,7 +147,7 @@ def db_save_listing(v: dict, key: int | None = None) -> dict:
         )
         pid = cur.lastrowid
         audit(cur, pid, "LISTING_SAVED", "worker:DB-SaveListing", key)
-    return {"productId": pid}
+    return {"productId": pid, "productStatus": "live"}
 
 
 # ========== F2 (producer update path): inventory_update_submitted ==========

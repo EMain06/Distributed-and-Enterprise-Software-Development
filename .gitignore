@@ -1,3 +1,4 @@
 .env
 .venv/
 .venvpc/
+__pycache__/
