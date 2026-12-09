@@ -32,7 +32,7 @@ from camunda_orchestration_sdk import (
     WorkerConfig,
 )
 
-load_dotenv(Path(__file__).with_name(".env"))
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 # Product Database functions live in ../database/db.py (one function per job type)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "database"))
