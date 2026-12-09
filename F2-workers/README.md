@@ -72,4 +72,4 @@ The process creation test should only be executed during coordinated integration
 
 The worker application is adapted from the university-provided Camunda 8 BPM Automation tutorials and Class Example.
 
-Generative AI was used to assist with configuration development, worker integration, troubleshooting and documentation.
+Generative AI was used to assist with worker integration, troubleshooting and documentation.
