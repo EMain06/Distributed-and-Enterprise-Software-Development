@@ -1,0 +1,517 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "8e29e09"
+  },
+  "schemaVersion": 19,
+  "id": "ProductListing",
+  "components": [
+    {
+      "text": "### Submit a Product Listing",
+      "type": "text",
+      "id": "FormTitle",
+      "layout": {
+        "row": "row_title",
+        "col": 16
+      },
+      "properties": { }
+    },
+    {
+      "text": "##### Product Details",
+      "type": "text",
+      "id": "ProductDetailsHeader",
+      "layout": {
+        "row": "row_h_prod",
+        "col": 16
+      }
+    },
+    {
+      "label": "Product name",
+      "type": "textfield",
+      "id": "ProductName",
+      "key": "productName",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_prod_name_cat",
+        "col": 8
+      }
+    },
+    {
+      "label": "Category",
+      "values": [
+        {
+          "label": "Fruit",
+          "value": "Fruit"
+        },
+        {
+          "label": "Vegetables",
+          "value": "Vegetables"
+        },
+        {
+          "label": "Dairy",
+          "value": "Dairy"
+        },
+        {
+          "label": "Meat and poultry",
+          "value": "Meat and poultry"
+        },
+        {
+          "label": "Fish and seafood",
+          "value": "Fish and seafood"
+        },
+        {
+          "label": "Eggs",
+          "value": "Eggs"
+        },
+        {
+          "label": "Bakery",
+          "value": "Bakery"
+        },
+        {
+          "label": "Pantry",
+          "value": "Pantry"
+        },
+        {
+          "label": "Other",
+          "value": "Other"
+        }
+      ],
+      "type": "select",
+      "id": "Category",
+      "key": "category",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_prod_name_cat",
+        "col": 8
+      }
+    },
+    {
+      "label": "Description",
+      "type": "textarea",
+      "id": "ProductDescription",
+      "key": "productDescription",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_desc",
+        "col": 16
+      }
+    },
+    {
+      "label": "Normal price per selling unit (£)",
+      "type": "number",
+      "id": "Price",
+      "key": "price",
+      "decimalDigits": 2,
+      "validate": {
+        "required": true,
+        "min": "0.01",
+        "max": "999"
+      },
+      "layout": {
+        "row": "row_price_qty_farm",
+        "col": 5
+      },
+      "description": "For example, enter 3 for £3 per kg when the selling unit is kilogram."
+    },
+    {
+      "label": "Available quantity",
+      "type": "number",
+      "id": "Quantity",
+      "key": "quantity",
+      "description": "Enter the number of selling units available, for example 10 for 10 kg or 10 boxes.",
+      "validate": {
+        "required": true,
+        "min": 0
+      },
+      "layout": {
+        "row": "row_price_qty_farm",
+        "col": 5
+      }
+    },
+    {
+      "label": "Farm or origin",
+      "type": "textfield",
+      "id": "FarmOrigin",
+      "key": "farmOrigin",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_price_qty_farm",
+        "col": 6
+      }
+    },
+    {
+      "label": "Selling unit",
+      "values": [
+        {
+          "label": "Kilogram (kg)",
+          "value": "kg"
+        },
+        {
+          "label": "Litre (L)",
+          "value": "litre"
+        },
+        {
+          "label": "Individual item",
+          "value": "item"
+        },
+        {
+          "label": "Pack",
+          "value": "pack"
+        },
+        {
+          "label": "Box",
+          "value": "box"
+        },
+        {
+          "label": "Bunch",
+          "value": "bunch"
+        }
+      ],
+      "type": "select",
+      "layout": {
+        "row": "Row_10fkyt7",
+        "columns": null
+      },
+      "id": "Field_01rpq7e",
+      "key": "sellingUnit",
+      "description": "Price and quantity must use this unit. For example, £3 per kg with 10 kg available.",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "text": "##### Dates",
+      "type": "text",
+      "id": "DatesHeader",
+      "layout": {
+        "row": "row_h_dates",
+        "col": 16
+      }
+    },
+    {
+      "label": "Is this product seasonal?",
+      "values": [
+        {
+          "label": "Yes - seasonal",
+          "value": "yes"
+        },
+        {
+          "label": "No - available year-round",
+          "value": "no"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_1wbb4kh",
+        "columns": null
+      },
+      "id": "Field_1mbcyhn",
+      "key": "isSeasonal",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "AvailabilityStart",
+      "key": "availabilityStart",
+      "dateLabel": "Season start date",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_avail_dates",
+        "col": 8
+      },
+      "conditional": {
+        "hide": "=isSeasonal != \"yes\""
+      },
+      "properties": { }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "AvailabilityEnd",
+      "key": "availabilityEnd",
+      "dateLabel": "Season end date",
+      "description": "Must be on or after the start date.",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_avail_dates",
+        "col": 8
+      },
+      "conditional": {
+        "hide": "=isSeasonal != \"yes\""
+      }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "HarvestDate",
+      "key": "harvestDate",
+      "dateLabel": "Harvest date",
+      "layout": {
+        "row": "row_other_dates",
+        "col": 8
+      }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "BestBeforeDate",
+      "key": "bestBeforeDate",
+      "dateLabel": "Best-before date",
+      "layout": {
+        "row": "row_other_dates",
+        "col": 8
+      }
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Use-by date (if applicable)",
+      "type": "datetime",
+      "layout": {
+        "row": "row_other_dates",
+        "columns": null
+      },
+      "id": "Field_1uubldm",
+      "key": "useByDate",
+      "description": "Enter the use-by date shown for this product or batch. Leave blank if it does not apply."
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Last date offered for sale",
+      "type": "datetime",
+      "layout": {
+        "row": "Row_050fes5",
+        "columns": null
+      },
+      "id": "Field_1fq2utz",
+      "key": "saleEndDate",
+      "description": "Optional: enter a date to stop accepting orders. Leave blank for an ongoing listing. Any applicable use-by date still limits sales."
+    },
+    {
+      "text": "##### Allergen Information",
+      "type": "text",
+      "id": "AllergenHeader",
+      "layout": {
+        "row": "row_h_allergens",
+        "col": 16
+      }
+    },
+    {
+      "label": "Contains allergens",
+      "values": [
+        {
+          "label": "Celery",
+          "value": "celery"
+        },
+        {
+          "label": "Cereals containing gluten",
+          "value": "cereals_containing_gluten"
+        },
+        {
+          "label": "Crustaceans",
+          "value": "crustaceans"
+        },
+        {
+          "label": "Eggs",
+          "value": "eggs"
+        },
+        {
+          "label": "Fish",
+          "value": "fish"
+        },
+        {
+          "label": "Lupin",
+          "value": "lupin"
+        },
+        {
+          "label": "Milk",
+          "value": "milk"
+        },
+        {
+          "label": "Molluscs",
+          "value": "molluscs"
+        },
+        {
+          "label": "Mustard",
+          "value": "mustard"
+        },
+        {
+          "label": "Tree nuts",
+          "value": "tree_nuts"
+        },
+        {
+          "label": "Peanuts",
+          "value": "peanuts"
+        },
+        {
+          "label": "Sesame",
+          "value": "sesame"
+        },
+        {
+          "label": "Soybeans",
+          "value": "soybeans"
+        },
+        {
+          "label": "Sulphur dioxide and sulphites",
+          "value": "sulphur_dioxide_and_sulphites"
+        }
+      ],
+      "type": "checklist",
+      "layout": {
+        "row": "Row_0gz6sjf",
+        "columns": null
+      },
+      "id": "Field_14s0lc1",
+      "key": "allergenInformation",
+      "description": "Select all listed allergens used as ingredients."
+    },
+    {
+      "label": "May contain allergens",
+      "values": [
+        {
+          "label": "Celery",
+          "value": "celery"
+        },
+        {
+          "label": "Cereals containing gluten",
+          "value": "cereals_containing_gluten"
+        },
+        {
+          "label": "Crustaceans",
+          "value": "crustaceans"
+        },
+        {
+          "label": "Eggs",
+          "value": "eggs"
+        },
+        {
+          "label": "Fish",
+          "value": "fish"
+        },
+        {
+          "label": "Lupin",
+          "value": "lupin"
+        },
+        {
+          "label": "Milk",
+          "value": "milk"
+        },
+        {
+          "label": "Molluscs",
+          "value": "molluscs"
+        },
+        {
+          "label": "Mustard",
+          "value": "mustard"
+        },
+        {
+          "label": "Tree nuts",
+          "value": "tree_nuts"
+        },
+        {
+          "label": "Peanuts",
+          "value": "peanuts"
+        },
+        {
+          "label": "Sesame",
+          "value": "sesame"
+        },
+        {
+          "label": "Soybeans",
+          "value": "soybeans"
+        },
+        {
+          "label": "Sulphur dioxide and sulphites",
+          "value": "sulphur_dioxide_and_sulphites"
+        }
+      ],
+      "type": "checklist",
+      "layout": {
+        "row": "Row_0vf6hjo",
+        "columns": null
+      },
+      "id": "Field_14vm0bd",
+      "key": "mayContainAllergens",
+      "description": "Select allergens identified as a cross-contact risk, such as shared equipment. Leaving this blank does not mean allergen-free."
+    },
+    {
+      "label": "I have reviewed the allergen information above.",
+      "type": "checkbox",
+      "id": "AllergenInformationConfirmed",
+      "key": "allergenInformationConfirmed",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_confirm",
+        "col": 16
+      }
+    },
+    {
+      "text": "##### Organic Claim",
+      "type": "text",
+      "id": "OrganicHeader",
+      "layout": {
+        "row": "row_h_organic",
+        "col": 16
+      }
+    },
+    {
+      "label": "I am claiming this product is organic",
+      "type": "checkbox",
+      "id": "OrganicClaim",
+      "key": "organicClaim",
+      "defaultValue": false,
+      "layout": {
+        "row": "row_organic_claim",
+        "col": 16
+      }
+    },
+    {
+      "label": "Organic certificate reference",
+      "type": "textfield",
+      "id": "OrganicCertificateReference",
+      "key": "organicCertificateReference",
+      "conditional": {
+        "hide": "=organicClaim != true"
+      },
+      "validate": {
+        "required": "=organicClaim = true",
+        "minLength": "11",
+        "maxLength": "11"
+      },
+      "layout": {
+        "row": "row_organic_cert",
+        "col": 16
+      }
+    },
+    {
+      "label": "Submit for validation",
+      "action": "submit",
+      "type": "button",
+      "id": "SubmitButton",
+      "layout": {
+        "row": "row_submit",
+        "col": 16
+      }
+    }
+  ],
+  "generated": true,
+  "type": "default"
+}

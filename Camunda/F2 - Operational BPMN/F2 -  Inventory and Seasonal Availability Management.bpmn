@@ -1,0 +1,881 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="605227b" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+  <bpmn:collaboration id="Collaboration_1lmr07a" name="Operational BPMN - F2">
+    <bpmn:extensionElements />
+    <bpmn:participant id="Participant_1t4g5dy" name="Mearketplace" processRef="Process_0byk59e" />
+    <bpmn:participant id="Participant_1wo6kdz" name="Producer" processRef="Process_06vnz0a" />
+    <bpmn:messageFlow id="Flow_172u549" name="Inventory update submitted" sourceRef="Activity_12bduce" targetRef="Event_0dsvngz" />
+    <bpmn:messageFlow id="Flow_1gs2qre" name="Validation feedback" sourceRef="Activity_1a5ktd6" targetRef="Event_1595pcr" />
+    <bpmn:messageFlow id="Flow_1j8zqbq" name="Save failure feedback" sourceRef="Activity_0yjskiu" targetRef="Event_1595pcr" />
+    <bpmn:messageFlow id="Flow_06r6leo" name="Update confirmation" sourceRef="Activity_0vuukk4" targetRef="Event_1595pcr">
+      <bpmn:documentation>Send inventory_update_result with updateOutcome = saved, confirmation details and the matching updateRequestId</bpmn:documentation>
+    </bpmn:messageFlow>
+    <bpmn:textAnnotation id="TextAnnotation_0ravqqd">
+      <bpmn:text>Runs every 24 hours</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_1tapph3" associationDirection="None" sourceRef="Event_0k45zlo" targetRef="TextAnnotation_0ravqqd" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_0byk59e" name="New BPMN diagram" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_02b1sb2">
+      <bpmn:lane id="Lane_1y4e9eg" name="Availability monitoring">
+        <bpmn:flowNodeRef>Event_0k45zlo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0227f4j</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1vi6n7x</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0eavmwb</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_0vovoxi" name="Product listing management">
+        <bpmn:flowNodeRef>Event_10154ea</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0vuukk4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_1f3go1e</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0unwm8f</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1offh9r</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_06co6gp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1ptggsq</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_0dsvngz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1a5ktd6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_13iv454</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0yjskiu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1ogmy1l</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:endEvent id="Event_10154ea" name="Inventory update completed.">
+      <bpmn:incoming>Flow_172s1u4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Activity_0vuukk4" name="Send update confirmation.">
+      <bpmn:documentation>Publish inventory_update_result with updateOutcome = "saved", confirmation details and the matching updateRequestId.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-inventory-update-confirmation" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0ybynwk</bpmn:incoming>
+      <bpmn:outgoing>Flow_172s1u4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_1f3go1e" name="Update saved?">
+      <bpmn:incoming>Flow_1ljvhzz</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ybynwk</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0x9mysv</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Activity_0unwm8f" name="Save inventory, pricing and availability">
+      <bpmn:documentation>Save quantity, seasonal dates, saleEndDate, discountAfterSeason and discountPercentage, together with the calculated selling price and availability. Preserve the normal price. When discounting is declined, clear any previous discount percentage. Return updateSaved = true on success, or false with saveMessage only when no changes were saved. Reconcile uncertain outcomes before retrying.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="save-inventory-and-availability" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_18xijxv</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ljvhzz</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_0k83fwr">
+        <bpmn:targetRef>DataStoreReference_11u89qk</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1offh9r" name="Determine selling price and availability">
+      <bpmn:documentation>Determine availability from quantity, listing approval, season start and the permitted sale cut-off. After season end, apply discountPercentage if authorised; otherwise continue at normal price. Calculate discounts from the normal price and round to two decimal places. Prepare selling price and availability for saving.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="determine-product-availability" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1b4dvjd</bpmn:incoming>
+      <bpmn:outgoing>Flow_18xijxv</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_06co6gp" name="Update valid?">
+      <bpmn:incoming>Flow_0rm6d0s</bpmn:incoming>
+      <bpmn:outgoing>Flow_1b4dvjd</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0e9qvv6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Activity_1ptggsq" name="Validate inventory update">
+      <bpmn:documentation>Check product existence and producer ownership; quantity ≥ 0; seasonal end ≥ start; and saleEndDate ≥ seasonal end and no later than any applicable use-by date. Require discountAfterSeason to be yes or no. If yes, require discountPercentage to be a whole number from 1 to 99. Return updateValid and validationMessage. Save no changes.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="validate-inventory-update" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0qajkpp</bpmn:incoming>
+      <bpmn:outgoing>Flow_0rm6d0s</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="Event_0dsvngz" name="Inventory update received">
+      <bpmn:outgoing>Flow_0qajkpp</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1pflbra" messageRef="Message_0cabe68" />
+    </bpmn:startEvent>
+    <bpmn:sendTask id="Activity_1a5ktd6" name="Send validation feedback">
+      <bpmn:documentation>Publish inventory_update_result with updateOutcome = "invalid", validationMessage and the matching updateRequestId. Use updateRequestId as the message correlation key.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-inventory-validation-feedback" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0e9qvv6</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ajs11r</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Event_13iv454" name="Invalid update response sent">
+      <bpmn:incoming>Flow_1ajs11r</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Activity_0yjskiu" name="Send save failure feedback">
+      <bpmn:documentation>Publish inventory_update_result with updateOutcome = "save_failed", saveMessage and the matching updateRequestId. Use updateRequestId as the message correlation key. Send this outcome only when no changes were saved.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-inventory-save-failure" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0x9mysv</bpmn:incoming>
+      <bpmn:outgoing>Flow_0y1gzlo</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Event_1ogmy1l" name="Save failure response sent">
+      <bpmn:incoming>Flow_0y1gzlo</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:subProcess id="Activity_0eavmwb" name="Review each product">
+      <bpmn:incoming>Flow_13xwsnu</bpmn:incoming>
+      <bpmn:outgoing>Flow_1u57qsh</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics isSequential="true">
+        <bpmn:extensionElements>
+          <zeebe:loopCharacteristics inputCollection="=products" inputElement="product" />
+        </bpmn:extensionElements>
+      </bpmn:multiInstanceLoopCharacteristics>
+      <bpmn:startEvent id="Event_1tf0q7s" name="Product  review started">
+        <bpmn:outgoing>Flow_1fmpfhd</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="Activity_084xcvu" name="Check stock, seasonal dates, and sale cut-off">
+        <bpmn:documentation>Read the latest record for the current product. Return saleCutoffPassed, stockAndListingEligible and seasonEnded. Provide discountAfterSeason, discountPercentage, normal price and season start date. The sale cut-off respects saleEndDate and any applicable use-by date. Keep these values local to this product review.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="recalculate-seasonal-availability" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_1fmpfhd</bpmn:incoming>
+        <bpmn:outgoing>Flow_01dqtgj</bpmn:outgoing>
+        <bpmn:property id="Property_1kuw8mr" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssociation_12dm682">
+          <bpmn:sourceRef>DataStoreReference_11u89qk</bpmn:sourceRef>
+          <bpmn:targetRef>Property_1kuw8mr</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="Activity_16vc9yt" name="Save prices and availability changes.">
+        <bpmn:documentation>Save the calculated selling price, where provided, and productAvailable for the current product. Preserve its normal price, stock and dates. If the record changed during review, reload and recalculate before saving. Report technical failures for retry or incident handling.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="save-seasonal-availability" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_1xhndkr</bpmn:incoming>
+        <bpmn:outgoing>Flow_0xpe56r</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssociation_1ufwt5f">
+          <bpmn:targetRef>DataStoreReference_11u89qk</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="Gateway_1iq68wf" name="Past permitted sale date?">
+        <bpmn:incoming>Flow_01dqtgj</bpmn:incoming>
+        <bpmn:outgoing>Flow_1w9tycc</bpmn:outgoing>
+        <bpmn:outgoing>Flow_0ds15v9</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:serviceTask id="Activity_1ka09aa" name="Mark product unavailable">
+        <bpmn:documentation>Set productAvailable = false for the current product. Do not change stock, dates or prices. Prepare the result for the later save task; do not write to storage here.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="mark-product-unavailable" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_1oj861c</bpmn:incoming>
+        <bpmn:outgoing>Flow_1ib9uru</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="Gateway_1md0qem" name="Stock remaining and listing approved?">
+        <bpmn:incoming>Flow_0ds15v9</bpmn:incoming>
+        <bpmn:outgoing>Flow_1yvbhkm</bpmn:outgoing>
+        <bpmn:outgoing>Flow_0twvo42</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Gateway_1x2dwl1" name="Season ended?">
+        <bpmn:incoming>Flow_0twvo42</bpmn:incoming>
+        <bpmn:outgoing>Flow_0xkt587</bpmn:outgoing>
+        <bpmn:outgoing>Flow_1b2hvt2</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="Gateway_1uknc0a" name="Discount authorized?">
+        <bpmn:incoming>Flow_0xkt587</bpmn:incoming>
+        <bpmn:outgoing>Flow_1s0n6da</bpmn:outgoing>
+        <bpmn:outgoing>Flow_1ogp99e</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:serviceTask id="Activity_0434a8z" name="Set normal price and availability">
+        <bpmn:documentation>Set the current product’s selling price to its normal price. Set productAvailable = true once its season has started, including after season end when discounting is declined. Earlier gateways check stock, listing approval and the sale cut-off. Prepare values for saving without writing to storage.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="set-normal-price-and-availability" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_1gxv4zw</bpmn:incoming>
+        <bpmn:outgoing>Flow_0at9p4h</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="Activity_1uyaxqv" name="Apply agreed discounted price">
+        <bpmn:documentation>For the current product, calculate selling price = normal price × (1 − discountPercentage / 100), rounded to two decimal places. Require an authorised discount of 1–99%. Set productAvailable = true. Always calculate from the normal price, never from an already discounted price. Prepare values for the save task.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="apply-agreed-discounted-price" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_1s0n6da</bpmn:incoming>
+        <bpmn:outgoing>Flow_104pwfd</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="Gateway_17hqt2r">
+        <bpmn:incoming>Flow_104pwfd</bpmn:incoming>
+        <bpmn:incoming>Flow_0at9p4h</bpmn:incoming>
+        <bpmn:incoming>Flow_1ib9uru</bpmn:incoming>
+        <bpmn:outgoing>Flow_1xhndkr</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sequenceFlow id="Flow_0at9p4h" sourceRef="Activity_0434a8z" targetRef="Gateway_17hqt2r" />
+      <bpmn:sequenceFlow id="Flow_01dqtgj" sourceRef="Activity_084xcvu" targetRef="Gateway_1iq68wf" />
+      <bpmn:sequenceFlow id="Flow_1xhndkr" sourceRef="Gateway_17hqt2r" targetRef="Activity_16vc9yt" />
+      <bpmn:sequenceFlow id="Flow_1w9tycc" name="Yes" sourceRef="Gateway_1iq68wf" targetRef="Gateway_0zjp0e2">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=saleCutoffPassed = true</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_0ds15v9" name="No" sourceRef="Gateway_1iq68wf" targetRef="Gateway_1md0qem">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=saleCutoffPassed = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_1yvbhkm" name="No" sourceRef="Gateway_1md0qem" targetRef="Gateway_0zjp0e2">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=stockAndListingEligible = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_1ogp99e" name="No" sourceRef="Gateway_1uknc0a" targetRef="Gateway_0seqno0">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=discountAfterSeason = "no"</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_1ib9uru" sourceRef="Activity_1ka09aa" targetRef="Gateway_17hqt2r" />
+      <bpmn:sequenceFlow id="Flow_0twvo42" name="Yes" sourceRef="Gateway_1md0qem" targetRef="Gateway_1x2dwl1">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=stockAndListingEligible = true</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_0xkt587" name="Yes" sourceRef="Gateway_1x2dwl1" targetRef="Gateway_1uknc0a">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=seasonEnded = true</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_1b2hvt2" name="No" sourceRef="Gateway_1x2dwl1" targetRef="Gateway_0seqno0">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=seasonEnded = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_1s0n6da" name="Yes" sourceRef="Gateway_1uknc0a" targetRef="Activity_1uyaxqv">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=discountAfterSeason = "yes"</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_104pwfd" sourceRef="Activity_1uyaxqv" targetRef="Gateway_17hqt2r" />
+      <bpmn:sequenceFlow id="Flow_1fmpfhd" sourceRef="Event_1tf0q7s" targetRef="Activity_084xcvu" />
+      <bpmn:endEvent id="Event_1r6m5bp" name="Product review completed">
+        <bpmn:incoming>Flow_0xpe56r</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_0xpe56r" sourceRef="Activity_16vc9yt" targetRef="Event_1r6m5bp" />
+      <bpmn:exclusiveGateway id="Gateway_0seqno0">
+        <bpmn:incoming>Flow_1b2hvt2</bpmn:incoming>
+        <bpmn:incoming>Flow_1ogp99e</bpmn:incoming>
+        <bpmn:outgoing>Flow_1gxv4zw</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sequenceFlow id="Flow_1gxv4zw" sourceRef="Gateway_0seqno0" targetRef="Activity_0434a8z" />
+      <bpmn:exclusiveGateway id="Gateway_0zjp0e2">
+        <bpmn:incoming>Flow_1w9tycc</bpmn:incoming>
+        <bpmn:incoming>Flow_1yvbhkm</bpmn:incoming>
+        <bpmn:outgoing>Flow_1oj861c</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sequenceFlow id="Flow_1oj861c" sourceRef="Gateway_0zjp0e2" targetRef="Activity_1ka09aa" />
+    </bpmn:subProcess>
+    <bpmn:startEvent id="Event_0k45zlo" name="Daily Availability check">
+      <bpmn:extensionElements />
+      <bpmn:outgoing>Flow_1wt0wf2</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_09wt4e2">
+        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/P1D</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Activity_0227f4j" name="Load products for review">
+      <bpmn:documentation>Read product records and return a list named products. Each item identifies a product to review. Return an empty list when there are no products.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="load-products-for-review" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1wt0wf2</bpmn:incoming>
+      <bpmn:outgoing>Flow_13xwsnu</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_1vi6n7x" name="Availability check completed.">
+      <bpmn:incoming>Flow_1u57qsh</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="DataStoreReference_11u89qk" name="Product records" />
+    <bpmn:sequenceFlow id="Flow_172s1u4" sourceRef="Activity_0vuukk4" targetRef="Event_10154ea" />
+    <bpmn:sequenceFlow id="Flow_0ybynwk" name="Saved" sourceRef="Gateway_1f3go1e" targetRef="Activity_0vuukk4">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=updateSaved = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1ljvhzz" sourceRef="Activity_0unwm8f" targetRef="Gateway_1f3go1e" />
+    <bpmn:sequenceFlow id="Flow_0x9mysv" name="Not saved" sourceRef="Gateway_1f3go1e" targetRef="Activity_0yjskiu">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=updateSaved = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_18xijxv" sourceRef="Activity_1offh9r" targetRef="Activity_0unwm8f" />
+    <bpmn:sequenceFlow id="Flow_1b4dvjd" name="Valid" sourceRef="Gateway_06co6gp" targetRef="Activity_1offh9r">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=updateValid = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0rm6d0s" sourceRef="Activity_1ptggsq" targetRef="Gateway_06co6gp" />
+    <bpmn:sequenceFlow id="Flow_0e9qvv6" name="Invalid" sourceRef="Gateway_06co6gp" targetRef="Activity_1a5ktd6">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=updateValid = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0qajkpp" sourceRef="Event_0dsvngz" targetRef="Activity_1ptggsq" />
+    <bpmn:sequenceFlow id="Flow_1ajs11r" sourceRef="Activity_1a5ktd6" targetRef="Event_13iv454" />
+    <bpmn:sequenceFlow id="Flow_0y1gzlo" sourceRef="Activity_0yjskiu" targetRef="Event_1ogmy1l" />
+    <bpmn:sequenceFlow id="Flow_13xwsnu" sourceRef="Activity_0227f4j" targetRef="Activity_0eavmwb" />
+    <bpmn:sequenceFlow id="Flow_1u57qsh" sourceRef="Activity_0eavmwb" targetRef="Event_1vi6n7x" />
+    <bpmn:sequenceFlow id="Flow_1wt0wf2" sourceRef="Event_0k45zlo" targetRef="Activity_0227f4j" />
+  </bpmn:process>
+  <bpmn:process id="Process_06vnz0a" isExecutable="true">
+    <bpmn:userTask id="Activity_0gqi1i4" name="Enter inventory update">
+      <bpmn:documentation>The authenticated producer selects one of their existing products created through F1. Display the product name and store its productId. Load its current stock, seasonal dates, normal price, discount settings and sale cut-off. The producer edits the update fields; normal price is read-only. Retain submitted values and display validationMessage when correcting an invalid update.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="Form_0kujifq" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_17d24v3</bpmn:incoming>
+      <bpmn:outgoing>Flow_02swfab</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:startEvent id="StartEvent_1" name="Inventory update requested">
+      <bpmn:extensionElements />
+      <bpmn:outgoing>Flow_0oe8brx</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_1amddca">
+      <bpmn:incoming>Flow_0oe8brx</bpmn:incoming>
+      <bpmn:incoming>Flow_1mysb92</bpmn:incoming>
+      <bpmn:incoming>Flow_02s3jcr</bpmn:incoming>
+      <bpmn:outgoing>Flow_17d24v3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Activity_12bduce" name="Send inventory update">
+      <bpmn:documentation>Create a fresh updateRequestId for each submission attempt. Publish inventory_update_submitted with that ID, productId and the submitted update fields. Retain updateRequestId in the Producer process so the response can be matched. Technical retries of the same send must reuse the ID to avoid duplicate submissions.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-inventory-update" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_02swfab</bpmn:incoming>
+      <bpmn:outgoing>Flow_1k71tbd</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="Event_1595pcr" name="Update result received">
+      <bpmn:incoming>Flow_1k71tbd</bpmn:incoming>
+      <bpmn:outgoing>Flow_1eg1s1p</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_19c5qfi" messageRef="Message_2dmo50l" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_1ebdh8j" name="Update outcome?">
+      <bpmn:incoming>Flow_1eg1s1p</bpmn:incoming>
+      <bpmn:outgoing>Flow_1mysb92</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1fii3g7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_18zxzeg</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_0zvtabi" name="Inventory update cancelled.">
+      <bpmn:incoming>Flow_1vmxn0n</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_0vsgljp" name="Retry update?">
+      <bpmn:incoming>Flow_1x8j4en</bpmn:incoming>
+      <bpmn:outgoing>Flow_1vmxn0n</bpmn:outgoing>
+      <bpmn:outgoing>Flow_02s3jcr</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Activity_1apnwlf" name="Review save failure and choose action.">
+      <bpmn:documentation>Display saveMessage and ask the producer to retry or cancel. Store the choice in saveAction as "retry" or "cancel".</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="Form_1suxsm8" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1fii3g7</bpmn:incoming>
+      <bpmn:outgoing>Flow_1x8j4en</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_17d24v3" sourceRef="Gateway_1amddca" targetRef="Activity_0gqi1i4" />
+    <bpmn:sequenceFlow id="Flow_02swfab" sourceRef="Activity_0gqi1i4" targetRef="Activity_12bduce" />
+    <bpmn:sequenceFlow id="Flow_0oe8brx" sourceRef="StartEvent_1" targetRef="Gateway_1amddca" />
+    <bpmn:sequenceFlow id="Flow_1mysb92" name="Invalid" sourceRef="Gateway_1ebdh8j" targetRef="Gateway_1amddca">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=updateOutcome = "invalid"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_02s3jcr" name="Retry" sourceRef="Gateway_0vsgljp" targetRef="Gateway_1amddca">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=saveAction = "retry"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1k71tbd" sourceRef="Activity_12bduce" targetRef="Event_1595pcr" />
+    <bpmn:sequenceFlow id="Flow_1eg1s1p" sourceRef="Event_1595pcr" targetRef="Gateway_1ebdh8j" />
+    <bpmn:sequenceFlow id="Flow_1fii3g7" name="Save failed" sourceRef="Gateway_1ebdh8j" targetRef="Activity_1apnwlf">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=updateOutcome = "save_failed"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_18zxzeg" name="Saved" sourceRef="Gateway_1ebdh8j" targetRef="Event_14faveo">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=updateOutcome = "saved"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1vmxn0n" name="Cancel" sourceRef="Gateway_0vsgljp" targetRef="Event_0zvtabi">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=saveAction = "cancel"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1x8j4en" sourceRef="Activity_1apnwlf" targetRef="Gateway_0vsgljp" />
+    <bpmn:endEvent id="Event_14faveo" name="Update confirmation received">
+      <bpmn:incoming>Flow_18zxzeg</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmn:message id="Message_0cabe68" name="inventory_update_submitted" />
+  <bpmn:message id="Message_2dmo50l" name="inventory_update_result">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=updateRequestId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1lmr07a">
+      <bpmndi:BPMNShape id="Participant_1t4g5dy_di" bpmnElement="Participant_1t4g5dy" isHorizontal="true">
+        <dc:Bounds x="150" y="509" width="1510" height="1271" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0vovoxi_di" bpmnElement="Lane_0vovoxi" isHorizontal="true">
+        <dc:Bounds x="180" y="509" width="1480" height="442" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1y4e9eg_di" bpmnElement="Lane_1y4e9eg" isHorizontal="true">
+        <dc:Bounds x="180" y="951" width="1480" height="829" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_10154ea_di" bpmnElement="Event_10154ea">
+        <dc:Bounds x="1572" y="768" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1549" y="811" width="82" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_129ivja_di" bpmnElement="Activity_0vuukk4">
+        <dc:Bounds x="1400" y="746" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1f3go1e_di" bpmnElement="Gateway_1f3go1e" isMarkerVisible="true">
+        <dc:Bounds x="1245" y="761" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1233" y="821" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1ta4rhr_di" bpmnElement="Activity_0unwm8f">
+        <dc:Bounds x="1020" y="746" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_15xbfn7_di" bpmnElement="Activity_1offh9r">
+        <dc:Bounds x="800" y="746" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_06co6gp_di" bpmnElement="Gateway_06co6gp" isMarkerVisible="true">
+        <dc:Bounds x="685" y="761" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="676" y="818" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_18d73v6_di" bpmnElement="Activity_1ptggsq">
+        <dc:Bounds x="480" y="746" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1kbr4sw_di" bpmnElement="Event_0dsvngz">
+        <dc:Bounds x="262" y="768" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="239" y="811" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1qp890l_di" bpmnElement="Activity_1a5ktd6">
+        <dc:Bounds x="660" y="576" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_13iv454_di" bpmnElement="Event_13iv454">
+        <dc:Bounds x="842" y="598" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="825" y="641" width="70" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_19yo52r_di" bpmnElement="Activity_0yjskiu">
+        <dc:Bounds x="1220" y="576" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1ogmy1l_di" bpmnElement="Event_1ogmy1l">
+        <dc:Bounds x="1412" y="598" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1395" y="641" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0eavmwb_di" bpmnElement="Activity_0eavmwb" isExpanded="true">
+        <dc:Bounds x="230" y="1270" width="1410" height="490" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1tf0q7s_di" bpmnElement="Event_1tf0q7s">
+        <dc:Bounds x="272" y="1472" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="256" y="1515" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_084xcvu_di" bpmnElement="Activity_084xcvu">
+        <dc:Bounds x="370" y="1450" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_16vc9yt_di" bpmnElement="Activity_16vc9yt">
+        <dc:Bounds x="1420" y="1450" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1iq68wf_di" bpmnElement="Gateway_1iq68wf" isMarkerVisible="true">
+        <dc:Bounds x="575" y="1465" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="565" y="1522" width="71" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1c7avxd_di" bpmnElement="Activity_1ka09aa">
+        <dc:Bounds x="550" y="1280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1md0qem_di" bpmnElement="Gateway_1md0qem" isMarkerVisible="true">
+        <dc:Bounds x="725" y="1465" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="710" y="1525" width="79" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1x2dwl1_di" bpmnElement="Gateway_1x2dwl1" isMarkerVisible="true">
+        <dc:Bounds x="875" y="1465" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="861" y="1441" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1uknc0a_di" bpmnElement="Gateway_1uknc0a" isMarkerVisible="true">
+        <dc:Bounds x="1025" y="1465" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1021" y="1428" width="58" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0434a8z_di" bpmnElement="Activity_0434a8z">
+        <dc:Bounds x="850" y="1640" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1jpov62_di" bpmnElement="Activity_1uyaxqv">
+        <dc:Bounds x="1180" y="1450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_17hqt2r_di" bpmnElement="Gateway_17hqt2r" isMarkerVisible="true">
+        <dc:Bounds x="1315" y="1465" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1r6m5bp_di" bpmnElement="Event_1r6m5bp">
+        <dc:Bounds x="1582" y="1472" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1564" y="1515" width="73" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0seqno0_di" bpmnElement="Gateway_0seqno0" isMarkerVisible="true">
+        <dc:Bounds x="875" y="1555" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0zjp0e2_di" bpmnElement="Gateway_0zjp0e2" isMarkerVisible="true">
+        <dc:Bounds x="575" y="1385" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0at9p4h_di" bpmnElement="Flow_0at9p4h">
+        <di:waypoint x="950" y="1680" />
+        <di:waypoint x="1340" y="1680" />
+        <di:waypoint x="1340" y="1515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01dqtgj_di" bpmnElement="Flow_01dqtgj">
+        <di:waypoint x="470" y="1490" />
+        <di:waypoint x="575" y="1490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1xhndkr_di" bpmnElement="Flow_1xhndkr">
+        <di:waypoint x="1365" y="1490" />
+        <di:waypoint x="1420" y="1490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1w9tycc_di" bpmnElement="Flow_1w9tycc">
+        <di:waypoint x="600" y="1465" />
+        <di:waypoint x="600" y="1435" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="606" y="1449" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ds15v9_di" bpmnElement="Flow_0ds15v9">
+        <di:waypoint x="625" y="1490" />
+        <di:waypoint x="725" y="1490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="650" y="1472" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1yvbhkm_di" bpmnElement="Flow_1yvbhkm">
+        <di:waypoint x="750" y="1465" />
+        <di:waypoint x="750" y="1410" />
+        <di:waypoint x="630" y="1410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="758" y="1433" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ogp99e_di" bpmnElement="Flow_1ogp99e">
+        <di:waypoint x="1050" y="1515" />
+        <di:waypoint x="1050" y="1580" />
+        <di:waypoint x="930" y="1580" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1026" y="1538" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ib9uru_di" bpmnElement="Flow_1ib9uru">
+        <di:waypoint x="650" y="1310" />
+        <di:waypoint x="1340" y="1310" />
+        <di:waypoint x="1340" y="1465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0twvo42_di" bpmnElement="Flow_0twvo42">
+        <di:waypoint x="775" y="1490" />
+        <di:waypoint x="875" y="1490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="816" y="1472" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0xkt587_di" bpmnElement="Flow_0xkt587">
+        <di:waypoint x="925" y="1490" />
+        <di:waypoint x="1025" y="1490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="966" y="1472" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1b2hvt2_di" bpmnElement="Flow_1b2hvt2">
+        <di:waypoint x="900" y="1515" />
+        <di:waypoint x="900" y="1555" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="897" y="1522" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1s0n6da_di" bpmnElement="Flow_1s0n6da">
+        <di:waypoint x="1075" y="1490" />
+        <di:waypoint x="1180" y="1490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1119" y="1472" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_104pwfd_di" bpmnElement="Flow_104pwfd">
+        <di:waypoint x="1280" y="1490" />
+        <di:waypoint x="1315" y="1490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1fmpfhd_di" bpmnElement="Flow_1fmpfhd">
+        <di:waypoint x="308" y="1490" />
+        <di:waypoint x="370" y="1490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0xpe56r_di" bpmnElement="Flow_0xpe56r">
+        <di:waypoint x="1520" y="1490" />
+        <di:waypoint x="1582" y="1490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1gxv4zw_di" bpmnElement="Flow_1gxv4zw">
+        <di:waypoint x="900" y="1605" />
+        <di:waypoint x="900" y="1640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1oj861c_di" bpmnElement="Flow_1oj861c">
+        <di:waypoint x="600" y="1385" />
+        <di:waypoint x="600" y="1360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Event_1yfwbzy_di" bpmnElement="Event_0k45zlo">
+        <dc:Bounds x="252" y="1094" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="162" y="1092" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1ys4yim_di" bpmnElement="Activity_0227f4j">
+        <dc:Bounds x="220" y="1150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1vi6n7x_di" bpmnElement="Event_1vi6n7x">
+        <dc:Bounds x="1592" y="1094" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1568" y="1044" width="84" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreReference_11u89qk_di" bpmnElement="DataStoreReference_11u89qk">
+        <dc:Bounds x="395" y="985" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="381" y="1042" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_172s1u4_di" bpmnElement="Flow_172s1u4">
+        <di:waypoint x="1500" y="786" />
+        <di:waypoint x="1572" y="786" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ybynwk_di" bpmnElement="Flow_0ybynwk">
+        <di:waypoint x="1295" y="786" />
+        <di:waypoint x="1400" y="786" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1332" y="768" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ljvhzz_di" bpmnElement="Flow_1ljvhzz">
+        <di:waypoint x="1120" y="786" />
+        <di:waypoint x="1245" y="786" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0x9mysv_di" bpmnElement="Flow_0x9mysv">
+        <di:waypoint x="1270" y="761" />
+        <di:waypoint x="1270" y="656" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1275" y="699" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18xijxv_di" bpmnElement="Flow_18xijxv">
+        <di:waypoint x="900" y="786" />
+        <di:waypoint x="1020" y="786" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1b4dvjd_di" bpmnElement="Flow_1b4dvjd">
+        <di:waypoint x="735" y="786" />
+        <di:waypoint x="800" y="786" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="739" y="768" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0rm6d0s_di" bpmnElement="Flow_0rm6d0s">
+        <di:waypoint x="580" y="786" />
+        <di:waypoint x="685" y="786" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0e9qvv6_di" bpmnElement="Flow_0e9qvv6">
+        <di:waypoint x="710" y="761" />
+        <di:waypoint x="710" y="656" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="714" y="687" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0qajkpp_di" bpmnElement="Flow_0qajkpp">
+        <di:waypoint x="298" y="786" />
+        <di:waypoint x="480" y="786" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ajs11r_di" bpmnElement="Flow_1ajs11r">
+        <di:waypoint x="760" y="616" />
+        <di:waypoint x="842" y="616" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0y1gzlo_di" bpmnElement="Flow_0y1gzlo">
+        <di:waypoint x="1320" y="616" />
+        <di:waypoint x="1412" y="616" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13xwsnu_di" bpmnElement="Flow_13xwsnu">
+        <di:waypoint x="270" y="1230" />
+        <di:waypoint x="270" y="1270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1u57qsh_di" bpmnElement="Flow_1u57qsh">
+        <di:waypoint x="1610" y="1270" />
+        <di:waypoint x="1610" y="1130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1wt0wf2_di" bpmnElement="Flow_1wt0wf2">
+        <di:waypoint x="270" y="1130" />
+        <di:waypoint x="270" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_1wo6kdz_di" bpmnElement="Participant_1wo6kdz" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1510" height="360" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_00pg847_di" bpmnElement="Activity_0gqi1i4">
+        <dc:Bounds x="480" y="210" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0pb23sq_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="232" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="209" y="275" width="82" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1amddca_di" bpmnElement="Gateway_1amddca" isMarkerVisible="true">
+        <dc:Bounds x="345" y="225" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0jeupy9_di" bpmnElement="Activity_12bduce">
+        <dc:Bounds x="670" y="210" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1vmeq47_di" bpmnElement="Event_1595pcr">
+        <dc:Bounds x="862" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="847" y="195" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1ebdh8j_di" bpmnElement="Gateway_1ebdh8j" isMarkerVisible="true">
+        <dc:Bounds x="995" y="225" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="977" y="282" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0zvtabi_di" bpmnElement="Event_0zvtabi">
+        <dc:Bounds x="1562" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1539" y="275" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0vsgljp_di" bpmnElement="Gateway_0vsgljp" isMarkerVisible="true">
+        <dc:Bounds x="1415" y="225" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1405" y="201" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1mpdjgx_di" bpmnElement="Activity_1apnwlf">
+        <dc:Bounds x="1190" y="210" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_14faveo_di" bpmnElement="Event_14faveo">
+        <dc:Bounds x="1222" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1210" y="155" width="60" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_17d24v3_di" bpmnElement="Flow_17d24v3">
+        <di:waypoint x="395" y="250" />
+        <di:waypoint x="480" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02swfab_di" bpmnElement="Flow_02swfab">
+        <di:waypoint x="580" y="250" />
+        <di:waypoint x="670" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0oe8brx_di" bpmnElement="Flow_0oe8brx">
+        <di:waypoint x="268" y="250" />
+        <di:waypoint x="345" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1mysb92_di" bpmnElement="Flow_1mysb92">
+        <di:waypoint x="1020" y="225" />
+        <di:waypoint x="1020" y="130" />
+        <di:waypoint x="370" y="130" />
+        <di:waypoint x="370" y="225" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="679" y="112" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02s3jcr_di" bpmnElement="Flow_02s3jcr">
+        <di:waypoint x="1440" y="275" />
+        <di:waypoint x="1440" y="370" />
+        <di:waypoint x="370" y="370" />
+        <di:waypoint x="370" y="280" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1406" y="313" width="27" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1k71tbd_di" bpmnElement="Flow_1k71tbd">
+        <di:waypoint x="770" y="250" />
+        <di:waypoint x="862" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1eg1s1p_di" bpmnElement="Flow_1eg1s1p">
+        <di:waypoint x="898" y="250" />
+        <di:waypoint x="995" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1fii3g7_di" bpmnElement="Flow_1fii3g7">
+        <di:waypoint x="1045" y="250" />
+        <di:waypoint x="1190" y="250" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1090" y="232" width="55" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18zxzeg_di" bpmnElement="Flow_18zxzeg">
+        <di:waypoint x="1034" y="239" />
+        <di:waypoint x="1080" y="200" />
+        <di:waypoint x="1080" y="130" />
+        <di:waypoint x="1222" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1133" y="113" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1vmxn0n_di" bpmnElement="Flow_1vmxn0n">
+        <di:waypoint x="1465" y="250" />
+        <di:waypoint x="1562" y="250" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1496" y="232" width="35" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1x8j4en_di" bpmnElement="Flow_1x8j4en">
+        <di:waypoint x="1290" y="250" />
+        <di:waypoint x="1415" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TextAnnotation_0ravqqd_di" bpmnElement="TextAnnotation_0ravqqd">
+        <dc:Bounds x="226" y="1027" width="108" height="43" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_0k83fwr_di" bpmnElement="DataOutputAssociation_0k83fwr">
+        <di:waypoint x="1070" y="830" />
+        <di:waypoint x="1070" y="900" />
+        <di:waypoint x="420" y="900" />
+        <di:waypoint x="420" y="985" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_12dm682_di" bpmnElement="DataInputAssociation_12dm682">
+        <di:waypoint x="420" y="1035" />
+        <di:waypoint x="420" y="1049" />
+        <di:waypoint x="420" y="1450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_1ufwt5f_di" bpmnElement="DataOutputAssociation_1ufwt5f">
+        <di:waypoint x="1470" y="1450" />
+        <di:waypoint x="1470" y="990" />
+        <di:waypoint x="450" y="990" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_172u549_di" bpmnElement="Flow_172u549">
+        <di:waypoint x="720" y="290" />
+        <di:waypoint x="720" y="586" />
+        <di:waypoint x="280" y="586" />
+        <di:waypoint x="280" y="768" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="459" y="556" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1gs2qre_di" bpmnElement="Flow_1gs2qre">
+        <di:waypoint x="740" y="576" />
+        <di:waypoint x="740" y="530" />
+        <di:waypoint x="870" y="530" />
+        <di:waypoint x="870" y="265" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="772" y="532" width="58" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1j8zqbq_di" bpmnElement="Flow_1j8zqbq">
+        <di:waypoint x="1270" y="576" />
+        <di:waypoint x="1270" y="540" />
+        <di:waypoint x="880" y="540" />
+        <di:waypoint x="880" y="270" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1046" y="516" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06r6leo_di" bpmnElement="Flow_06r6leo">
+        <di:waypoint x="1480" y="746" />
+        <di:waypoint x="1480" y="550" />
+        <di:waypoint x="890" y="550" />
+        <di:waypoint x="890" y="265" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1334" y="516" width="60" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1tapph3_di" bpmnElement="Association_1tapph3">
+        <di:waypoint x="272" y="1094" />
+        <di:waypoint x="274" y="1070" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
