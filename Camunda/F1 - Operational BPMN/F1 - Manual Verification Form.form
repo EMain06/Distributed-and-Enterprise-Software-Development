@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "dba495b"
+    "version": "ffa5534"
   },
   "schemaVersion": 19,
   "id": "manual-certificate-verification",
@@ -74,10 +74,10 @@
           }
         },
         {
-          "label": "Product Category",
+          "label": "Category",
           "type": "textfield",
           "id": "Product_category",
-          "key": "productCategory",
+          "key": "category",
           "readonly": true,
           "layout": {
             "row": "row_3b",
@@ -111,7 +111,7 @@
           "label": "Certificate Number",
           "type": "textfield",
           "id": "Cert_number",
-          "key": "certificateNumber",
+          "key": "organicCertificateReference",
           "readonly": true,
           "layout": {
             "row": "row_4b",

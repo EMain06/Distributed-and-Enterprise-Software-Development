@@ -5,6 +5,10 @@
     <bpmn:participant id="BB-External" name="External Verification" />
     <bpmn:messageFlow id="Flow_1qd7t9t" sourceRef="ST-ReqOrganic" targetRef="BB-External" />
     <bpmn:messageFlow id="Flow_0u21726" sourceRef="BB-External" targetRef="ST-ReqOrganic" />
+    <bpmn:textAnnotation id="TextAnnotation_1o6hw6i">
+      <bpmn:text>Set to 5s for Testing, Intended Parameter 10 Mins</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_0aco74f" associationDirection="None" sourceRef="Event_03cemyy" targetRef="TextAnnotation_1o6hw6i" />
   </bpmn:collaboration>
   <bpmn:process id="F1-Listing-Verification" isExecutable="true">
     <bpmn:laneSet id="LaneSet_07rz3xo">
@@ -500,6 +504,10 @@
         <dc:Bounds x="160" y="870" width="1470" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_0aco74f_di" bpmnElement="Association_0aco74f">
+        <di:waypoint x="633" y="643" />
+        <di:waypoint x="560" y="614" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_03nq0z4_di" bpmnElement="DataOutputAssociation_03nq0z4">
         <di:waypoint x="1496" y="410" />
         <di:waypoint x="1475" y="445" />
@@ -512,6 +520,10 @@
         <di:waypoint x="895" y="870" />
         <di:waypoint x="895" y="540" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TextAnnotation_1o6hw6i_di" bpmnElement="TextAnnotation_1o6hw6i">
+        <dc:Bounds x="450" y="570" width="110.39768893387316" height="72" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>
