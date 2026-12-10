@@ -1,8 +1,8 @@
 # F1 Listing and Verification: How to Run Every Scenario
 
 This guide runs every path through the operational BPMN model **F1 - Listing and Verification**,
-using the Camunda forms, the Python workers (`Camunda/F1workers.py`), the mock certificate
-service (`Camunda/mock_certificate.py`) and the Product Database (`database/db.py`).
+using the Camunda forms, the Python workers (`F1-workers/F1workers.py`), the mock certificate
+service (`F1-workers/mock_certificate.py`) and the Product Database (`database/db.py`).
 
 | # | Scenario | Ends at |
 |---|---|---|
@@ -24,7 +24,7 @@ best-before, use-by and sale end dates so they are still in the future.
 ## 1. One-time setup
 
 
-### 1.1 `.env` in the `Camunda` folder
+### 1.1 `.env` in the `root` folder
 
 ```
 CAMUNDA_CLIENT_ID=...
@@ -46,7 +46,7 @@ TIDB_DB_NAME=food_network
 ```
 python3 -m pip install -r requirements.txt      # Windows: py -m pip install -r requirements.txt
 python3 -m pip show camunda-orchestration-sdk   # must say Version: 9.1.x (10.x fails on Camunda 8.9)
-python3 Camunda/F1workers.py
+python3 F1-workers/F1workers.py
 ```
 
 The terminal should show:
@@ -307,15 +307,15 @@ a timer, then hands over to an administrator.
 1. Stop the workers (Ctrl+C).
 2. In `.env`, set `MOCK_SERVICE=false`. The verification service is now not running, so every
    call fails as unreachable.
-3. Start the workers again: `python3 Camunda/F1workers.py`.
+3. Start the workers again: `python3 F1-workers/F1workers.py`.
 4. Make sure the **Retry Loop** timer is `PT10S` (see 1.1), or each retry waits 10 minutes.
 
 **Input:** scenario 4's JSON with a new product name (the reference can be `ORG-GB-1001`).
 
 **Steps:**
 1. Complete **submit product information**.
-2. Wait about 30 seconds while it retries.
-3. A **Manual Verify Certificate** task appears in Tasklist. Open it, tick **Verified**, and submit.
+2. Wait about 15 seconds while it retries.
+3. A **Manual Verify Certificate** task appears in Tasklist. Open it, Select **Verified**.
 
 **Expected path:** … → Request organic certificate Verification → Service Unavailable (error) →
 Retried > 3 Times = Yes → Retry Loop → Request organic certificate Verification (3 calls in total) →
@@ -325,7 +325,7 @@ and publish → Notify Producer, Product Live.
 
 **Worker log:**
 ```
-organicRequest: ORG-GB-1001 -> SERVICE_UNAVAILABLE      (3 times, about 10 seconds apart)
+organicRequest: ORG-GB-1001 -> SERVICE_UNAVAILABLE      (3 times, about 5 seconds apart)
 approveListing: '<product name>' -> approved
 DB-SaveListing: saved '<product name>' as product <id>
 NOTIFY PRODUCER: '<product name>' is now live on the marketplace
@@ -342,8 +342,7 @@ NOTIFY PRODUCER: '<product name>' is now live on the marketplace
 
 ### Scenario 7: Service unavailable, admin rejects
 
-As scenario 6 (with `MOCK_SERVICE=false`), but on **Manual Verify Certificate** leave **Verified**
-unticked before submitting.
+As scenario 6 (with `MOCK_SERVICE=false`), but on **Manual Verify Certificate** Select **Reject** on the form.
 
 **Expected path:** … → Manual Verify Certificate → is certificate valid? = no →
 send certificate rejection → Product Rejected.

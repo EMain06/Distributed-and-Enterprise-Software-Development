@@ -117,7 +117,7 @@ def send_product_accept(job: SyncJobContext) -> dict:  # Notify Producer, Produc
 LISTING_VARIABLES = [
     "producerId", "productName", "category", "price", "quantity",
     "bestBeforeDate", "useByDate", "isSeasonal", "saleEndDate", "availabilityStart", "availabilityEnd",
-    "allergenInformationConfirmed", "organicClaim", "Verified", "Retried", "approval",
+    "allergenInformationConfirmed", "organicClaim", "Verified", "Retried", "approval", "certificateDecision"
 ]
 NOTICE_VARIABLES = ["producerId", "productId", "productName", "verificationReason", "approvalReason"]
 
