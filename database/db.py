@@ -137,7 +137,7 @@ def db_save_listing(v: dict, key: int | None = None) -> dict:
                 _d(v.get("availabilityEnd")) if seasonal else None,
                 bool(v.get("allergenInformationConfirmed")),
                 bool(v.get("organicClaim")),
-                v.get("Verified") if v.get("organicClaim") else None,
+                _organic_verified(v),
                 # 3 failed calls -> Manual Verify Certificate (Marketplace Admin lane)
                 (("admin" if (v.get("Retried") or 0) >= 3 else "service")
                  if v.get("organicClaim") else None),
@@ -148,6 +148,13 @@ def db_save_listing(v: dict, key: int | None = None) -> dict:
         pid = cur.lastrowid
         audit(cur, pid, "LISTING_SAVED", "worker:DB-SaveListing", key)
     return {"productId": pid, "productStatus": "live"}
+
+def _organic_verified(v):
+    if not v.get("organicClaim"):
+        return None
+    if v.get("Verified") is True:                       # service said valid
+        return True
+    return v.get("certificateDecision") == "verified"   # admin said valid
 
 
 # ========== F2 (producer update path): inventory_update_submitted ==========

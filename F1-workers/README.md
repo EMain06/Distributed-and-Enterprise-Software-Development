@@ -1,6 +1,8 @@
 # F2 – Inventory and Seasonal Availability Management
 
-## Overview
+This guide runs every path through the operational BPMN model **F1 - Listing and Verification**,
+using the Camunda forms, the Python workers (`F1-workers/F1workers.py`), the mock certificate
+service (`F1-workers/mock_certificate.py`) and the Product Database (`database/db.py`).
 
 This functionality allows producers to update product quantities, seasonal availability dates and discount preferences. Camunda 8 coordinates the operational business processes, while Python workers execute business logic and communicate with the TiDB/MySQL database.
 
@@ -22,7 +24,7 @@ The implementation consists of two executable processes:
 - `../requirements.txt` – Required Python dependencies.
 - `../.gitignore` – Excludes credentials and temporary files.
 
-## 1. Setup
+### 1.1 `.env` in the `root` folder
 
 1. Navigate to the repository root.
 2. Create and activate a Python virtual environment.
@@ -36,7 +38,11 @@ The implementation consists of two executable processes:
 
 Keep the workers running throughout integration testing.
 
-## 2. Starting a Process
+```
+python3 -m pip install -r requirements.txt      # Windows: py -m pip install -r requirements.txt
+python3 -m pip show camunda-orchestration-sdk   # must say Version: 9.1.x (10.x fails on Camunda 8.9)
+python3 F1-workers/F1workers.py
+```
 
 Deploy the F2 operational BPMN and its associated forms to the Camunda cluster if they are not already deployed.
 
@@ -136,7 +142,12 @@ The discounted price and stock quantity were verified through database queries.
 
 ### Scenario 6 – Expired sale date
 
-Submit the following inventory information:
+**Setup:**
+1. Stop the workers (Ctrl+C).
+2. In `.env`, set `MOCK_SERVICE=false`. The verification service is now not running, so every
+   call fails as unreachable.
+3. Start the workers again: `python3 F1-workers/F1workers.py`.
+4. Make sure the **Retry Loop** timer is `PT10S` (see 1.1), or each retry waits 10 minutes.
 
 | Field | Value |
 |---|---|
@@ -148,13 +159,22 @@ Submit the following inventory information:
 | Discount percentage | 10 |
 | Last date offered for sale | 08/12/2026 |
 
-Expected result:
+**Steps:**
+1. Complete **submit product information**.
+2. Wait about 15 seconds while it retries.
+3. A **Manual Verify Certificate** task appears in Tasklist. Open it, Select **Verified**.
 
 - The product still has stock.
 - The last permitted sale date has passed.
 - `product_available` becomes 0.
 
-### Scenario 7 – Seasonal availability review
+**Worker log:**
+```
+organicRequest: ORG-GB-1001 -> SERVICE_UNAVAILABLE      (3 times, about 5 seconds apart)
+approveListing: '<product name>' -> approved
+DB-SaveListing: saved '<product name>' as product <id>
+NOTIFY PRODUCER: '<product name>' is now live on the marketplace
+```
 
 With the workers running, execute:
 
@@ -164,11 +184,7 @@ This manually starts the seasonal availability review.
 
 Expected result:
 
-- Products are retrieved from the database.
-- Seasonal availability is recalculated for each product.
-- Products are marked unavailable where appropriate.
-- Normal or discounted pricing is calculated according to the relevant business rules.
-- Updated availability and pricing information is saved.
+As scenario 6 (with `MOCK_SERVICE=false`), but on **Manual Verify Certificate** Select **Reject** on the form.
 
 The review was executed successfully and database record versions were checked to verify persistence.
 
