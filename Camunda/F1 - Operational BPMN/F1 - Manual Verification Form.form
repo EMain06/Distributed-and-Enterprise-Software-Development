@@ -1,0 +1,291 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "ffa5534"
+  },
+  "schemaVersion": 19,
+  "id": "manual-certificate-verification",
+  "components": [
+    {
+      "text": "### Manual Organic Certification Review",
+      "type": "text",
+      "id": "Heading_title",
+      "layout": {
+        "row": "row_1",
+        "columns": null
+      }
+    },
+    {
+      "text": "Automated verification could not confirm this certificate. Check the details below and record your decision.",
+      "type": "text",
+      "id": "Intro_text",
+      "layout": {
+        "row": "row_2",
+        "columns": null
+      }
+    },
+    {
+      "label": "Product Submission",
+      "components": [
+        {
+          "label": "Submission ID",
+          "type": "textfield",
+          "id": "Submission_id",
+          "key": "submissionId",
+          "readonly": true,
+          "layout": {
+            "row": "row_3a",
+            "columns": 4
+          }
+        },
+        {
+          "label": "Producer Name",
+          "type": "textfield",
+          "id": "Producer_name",
+          "key": "submitterName",
+          "readonly": true,
+          "layout": {
+            "row": "row_3a",
+            "columns": 6
+          }
+        },
+        {
+          "label": "Product Name",
+          "type": "textfield",
+          "id": "Product_name",
+          "key": "productName",
+          "readonly": true,
+          "layout": {
+            "row": "row_3a",
+            "columns": 6
+          }
+        },
+        {
+          "label": "Farm Origin",
+          "type": "textfield",
+          "id": "Farm_origin",
+          "key": "farmOrigin",
+          "readonly": true,
+          "layout": {
+            "row": "row_3b",
+            "columns": 8
+          }
+        },
+        {
+          "label": "Category",
+          "type": "textfield",
+          "id": "Product_category",
+          "key": "category",
+          "readonly": true,
+          "layout": {
+            "row": "row_3b",
+            "columns": 8
+          }
+        }
+      ],
+      "showOutline": true,
+      "type": "group",
+      "id": "Group_submission",
+      "layout": {
+        "row": "row_3",
+        "columns": null
+      }
+    },
+    {
+      "label": "Certification Details",
+      "components": [
+        {
+          "label": "Organic Certification Claimed",
+          "type": "checkbox",
+          "id": "Cert_claimed",
+          "key": "organicCertClaimed",
+          "readonly": true,
+          "layout": {
+            "row": "row_4a",
+            "columns": 16
+          }
+        },
+        {
+          "label": "Certificate Number",
+          "type": "textfield",
+          "id": "Cert_number",
+          "key": "organicCertificateReference",
+          "readonly": true,
+          "layout": {
+            "row": "row_4b",
+            "columns": 6
+          }
+        },
+        {
+          "label": "Certifying Body",
+          "type": "textfield",
+          "id": "Cert_body",
+          "key": "certifyingBody",
+          "readonly": true,
+          "layout": {
+            "row": "row_4b",
+            "columns": 6
+          }
+        },
+        {
+          "subtype": "date",
+          "dateLabel": "Certificate Expiry Date",
+          "type": "datetime",
+          "id": "Cert_expiry",
+          "key": "certExpiryDate",
+          "readonly": true,
+          "layout": {
+            "row": "row_4b",
+            "columns": 4
+          }
+        },
+        {
+          "label": "Why automated verification failed",
+          "type": "textfield",
+          "id": "Verification_failure",
+          "key": "verificationFailureReason",
+          "readonly": true,
+          "layout": {
+            "row": "row_4c",
+            "columns": 16
+          }
+        },
+        {
+          "label": "Certificate Document URL",
+          "type": "textfield",
+          "id": "Cert_doc_url",
+          "key": "certDocUrl",
+          "readonly": true,
+          "layout": {
+            "row": "row_4d",
+            "columns": 16
+          }
+        }
+      ],
+      "showOutline": true,
+      "type": "group",
+      "id": "Group_certificate",
+      "layout": {
+        "row": "row_4",
+        "columns": null
+      }
+    },
+    {
+      "text": "### Reviewer Decision",
+      "type": "text",
+      "id": "Heading_decision",
+      "layout": {
+        "row": "row_5",
+        "columns": null
+      }
+    },
+    {
+      "label": "Reviewer Name",
+      "type": "textfield",
+      "id": "Reviewer_name",
+      "key": "reviewerName",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_6",
+        "columns": 8
+      }
+    },
+    {
+      "subtype": "datetime",
+      "dateLabel": "Review Date",
+      "timeLabel": "Review Time",
+      "type": "datetime",
+      "id": "Review_date",
+      "key": "reviewDate",
+      "validate": {
+        "required": true
+      },
+      "timeInterval": 15,
+      "layout": {
+        "row": "row_6",
+        "columns": 8
+      }
+    },
+    {
+      "label": "Certificate Decision",
+      "values": [
+        {
+          "label": "Verified - certificate is genuine and in date",
+          "value": "verified"
+        },
+        {
+          "label": "Rejected - certificate is invalid",
+          "value": "rejected"
+        },
+        {
+          "label": "Request more information from producer",
+          "value": "more_info"
+        }
+      ],
+      "type": "radio",
+      "id": "Certificate_decision",
+      "key": "certificateDecision",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_7",
+        "columns": 16
+      }
+    },
+    {
+      "label": "Rejection Reason",
+      "values": [
+        {
+          "label": "Certificate number not found",
+          "value": "NOT_FOUND"
+        },
+        {
+          "label": "Certificate expired",
+          "value": "EXPIRED"
+        },
+        {
+          "label": "Certifying body not recognised",
+          "value": "BODY_UNRECOGNISED"
+        },
+        {
+          "label": "Certificate does not cover this product",
+          "value": "SCOPE_MISMATCH"
+        },
+        {
+          "label": "Other (explain in comments)",
+          "value": "OTHER"
+        }
+      ],
+      "type": "select",
+      "id": "Rejection_reason",
+      "key": "rejectionReasonCode",
+      "validate": {
+        "required": true
+      },
+      "conditional": {
+        "hide": "=certificateDecision != \"rejected\""
+      },
+      "layout": {
+        "row": "row_8",
+        "columns": 16
+      }
+    },
+    {
+      "label": "Submit Decision",
+      "action": "submit",
+      "type": "button",
+      "id": "Submit_button",
+      "layout": {
+        "row": "row_10",
+        "columns": 16
+      }
+    }
+  ],
+  "generated": false,
+  "type": "default"
+}

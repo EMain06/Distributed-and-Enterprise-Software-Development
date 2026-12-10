@@ -1,0 +1,46 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "56f6a88"
+  },
+  "schemaVersion": 19,
+  "id": "Form_1suxsm8",
+  "components": [
+    {
+      "text": "Update not saved: {{saveMessage}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_1q0ebdz",
+        "columns": null
+      },
+      "id": "Field_1tifey4"
+    },
+    {
+      "label": "What would you like to do?",
+      "values": [
+        {
+          "label": "Retry",
+          "value": "retry"
+        },
+        {
+          "label": "Cancel",
+          "value": "cancel"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_1dpr32p",
+        "columns": null
+      },
+      "id": "Field_0xlwfd1",
+      "key": "saveAction",
+      "description": "The update was not saved. Choose whether to retry or cancel.",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default"
+}

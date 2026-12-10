@@ -1,0 +1,181 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "56f6a88"
+  },
+  "schemaVersion": 19,
+  "id": "Form_0kujifq",
+  "components": [
+    {
+      "text": "### Update Product Stock & Availability",
+      "type": "text",
+      "id": "Heading_stock_update",
+      "layout": {
+        "row": "row_heading",
+        "col": 16
+      }
+    },
+    {
+      "text": "Please correct: {{validationMessage}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_15tumga",
+        "columns": null
+      },
+      "id": "Field_1wm4tgn",
+      "conditional": {
+        "hide": "=not(updateOutcome = \"invalid\")"
+      }
+    },
+    {
+      "text": "##### Product Information",
+      "type": "text",
+      "id": "Subheading_product_info",
+      "layout": {
+        "row": "row_subheading_1",
+        "col": 16
+      }
+    },
+    {
+      "label": "Product ID",
+      "type": "textfield",
+      "id": "ProductId",
+      "key": "productId",
+      "description": "The unique identifier of the existing product.",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_product_inputs",
+        "col": 8
+      }
+    },
+    {
+      "label": "New Available Quantity",
+      "type": "number",
+      "id": "Quantity",
+      "key": "quantity",
+      "description": "The new total stock volume (0 indicates unavailable).",
+      "validate": {
+        "min": 0,
+        "required": true
+      },
+      "layout": {
+        "row": "row_product_inputs",
+        "col": 8
+      }
+    },
+    {
+      "text": "##### Seasonal Availability Dates",
+      "type": "text",
+      "id": "Subheading_dates",
+      "layout": {
+        "row": "row_subheading_2",
+        "col": 16
+      }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "AvailabilityStart",
+      "key": "availabilityStart",
+      "dateLabel": "Seasonal Start Date",
+      "description": "The date when seasonal availability begins.",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_start_date",
+        "col": 16
+      }
+    },
+    {
+      "subtype": "date",
+      "type": "datetime",
+      "id": "AvailabilityEnd",
+      "key": "availabilityEnd",
+      "dateLabel": "Seasonal End Date",
+      "description": "After this date, your discount choice applies. This is not the product’s use-by date.",
+      "validate": {
+        "required": true
+      },
+      "layout": {
+        "row": "row_end_date",
+        "col": 16
+      },
+      "properties": { }
+    },
+    {
+      "label": "Offer a discount after the season ends?",
+      "values": [
+        {
+          "label": "Yes",
+          "value": "yes"
+        },
+        {
+          "label": "No",
+          "value": "no"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_1if7sa5",
+        "columns": null
+      },
+      "id": "Field_19wdvjw",
+      "key": "discountAfterSeason",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Discount percentage (%)",
+      "type": "number",
+      "layout": {
+        "row": "Row_1jj162k",
+        "columns": null
+      },
+      "id": "Field_1cdtlc7",
+      "key": "discountPercentage",
+      "description": "Percentage off the normal price after season end, for example 20 for 20% off.",
+      "validate": {
+        "min": "1",
+        "required": true,
+        "max": 99
+      },
+      "decimalDigits": 0,
+      "conditional": {
+        "hide": "=discountAfterSeason != \"yes\""
+      }
+    },
+    {
+      "subtype": "date",
+      "dateLabel": "Last date offered for sale",
+      "type": "datetime",
+      "layout": {
+        "row": "Row_065g520",
+        "columns": null
+      },
+      "id": "Field_1e6cfw5",
+      "key": "saleEndDate",
+      "description": "The final date customers can order this product, whether discounted or at normal price.",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Submit update",
+      "action": "submit",
+      "type": "button",
+      "id": "Submit_button",
+      "layout": {
+        "row": "row_submit",
+        "col": 16
+      }
+    }
+  ],
+  "generated": true,
+  "type": "default"
+}
